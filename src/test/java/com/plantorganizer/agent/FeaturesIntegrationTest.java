@@ -357,6 +357,36 @@ class FeaturesIntegrationTest {
     }
 
     @Test
+    void chatAgentDeletesAPlantOrASpaceOnlyOnceApproved() throws Exception {
+        approve(chat("I bought a snake plant"));
+        long plantId = call(get("/api/plants"), null).get(0).path("id").asLong();
+        long bedroom = call(post("/api/spaces"), "{\"name\":\"Bedroom\",\"light\":\"LOW\"}").path("id").longValue();
+        call(post("/api/spaces/" + bedroom + "/plants/" + plantId), null);
+
+        // A plant the user doesn't have is never swapped for the only one they do have
+        JsonNode unknown = chat("delete my monstera");
+        assertThat(unknown.path("text").asString()).startsWith("You don't have a plant called \"monstera\"");
+        assertThat(unknown.path("actions").size()).isZero();
+
+        JsonNode room = chat("delete the bedroom");
+        assertThat(room.path("intent").asString()).isEqualTo("DELETE_SPACE");
+        assertThat(room.path("text").asString()).contains("Delete the room **Bedroom**?",
+                "won't be placed anywhere: Snake plant", "This can't be undone.");
+        assertThat(call(get("/api/spaces"), null).size()).isEqualTo(1);
+        approve(room);
+        assertThat(call(get("/api/spaces"), null).size()).isZero();
+        assertThat(call(get("/api/plants"), null).size()).isEqualTo(1); // its plant is kept, only unplaced
+
+        JsonNode plant = chat("delete my snake plant");
+        assertThat(plant.path("intent").asString()).isEqualTo("DELETE_PLANT");
+        assertThat(plant.path("text").asString()).startsWith("Delete **Snake plant** (");
+        assertThat(call(get("/api/plants"), null).size()).isEqualTo(1);
+        JsonNode deleted = approve(plant);
+        assertThat(deleted.path("text").asString()).isEqualTo("Deleted **Snake plant** from your plants.");
+        assertThat(call(get("/api/plants"), null).size()).isZero();
+    }
+
+    @Test
     void chatAgentUpdatesCareNotesAndSavesFreeTextNotesOnceApproved() throws Exception {
         approve(chat("I bought a snake plant"));
         long plantId = call(get("/api/plants"), null).get(0).path("id").asLong();

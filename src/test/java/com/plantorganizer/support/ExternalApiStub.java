@@ -223,7 +223,8 @@ public final class ExternalApiStub {
     }
 
     private static String intent(String m) {
-        String type = m.contains("care notes") ? "UPDATE_CARE_NOTES" : m.contains("a note") ? "ADD_NOTE"
+        String type = m.contains("delete") ? (m.contains("bedroom") ? "DELETE_SPACE" : "DELETE_PLANT")
+                : m.contains("care notes") ? "UPDATE_CARE_NOTES" : m.contains("a note") ? "ADD_NOTE"
                 : m.contains("watered") ? "MARK_WATERED" : m.contains("needs water") ? "WATERING_STATUS"
                 : m.contains("bought") ? "ADD_OWNED" : m.contains("yellow") ? "HEALTH_CHECK"
                 : m.contains("recommend") ? "RECOMMEND" : m.contains("free") ? "UPDATE_AVAILABILITY"

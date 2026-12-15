@@ -179,15 +179,10 @@ public class AgentController {
         return view(plantRepository.save(plant));
     }
 
+    /** Same path as the chat box's delete: PLANT_COLLECTION's deleteOwned action. */
     @Transactional
     public void deleteOwnedPlant(long userId, long plantId) {
-        OwnedPlant plant = plantRepository.findOwned(userId, plantId);
-        if (plant.getSpot() != null) {
-            spaceManager.unassignPlant(userId, plantId);
-        }
-        scheduleManager.removePlant(userId, plantId);
-        plantRepository.delete(plant);
-        recommendationEngine.markStale(userId);
+        agent.run(AgentRequest.deletePlant(userId, plantId));
     }
 
     public List<PlantNote> listNotes(long userId, long plantId) {
@@ -498,8 +493,10 @@ public class AgentController {
         spaceManager.moveSpace(userId, spaceId, x, y);
     }
 
+    /** Same path as the chat box's delete: SPACE's delete action. */
+    @Transactional
     public void deleteSpace(long userId, long spaceId) {
-        spaceManager.deleteSpace(userId, spaceId);
+        agent.run(AgentRequest.deleteSpace(userId, spaceId));
     }
 
     // ================================================================ F11 friends

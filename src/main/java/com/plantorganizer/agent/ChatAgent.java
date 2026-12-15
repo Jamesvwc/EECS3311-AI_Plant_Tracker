@@ -66,7 +66,8 @@ import com.plantorganizer.websearch.ResearchResult;
  *       straight away with the same PlantAgent plans the GUI pages use;</li>
  *   <li>a message never changes the user's data by itself. A change (adding a
  *       plant, rescheduling, marking watered, moving a plant, editing notes,
- *       reminders, remembering a preference) is worked out but not made: it
+ *       reminders, remembering a preference, deleting a plant or a space) is
+ *       worked out but not made: it
  *       becomes a {@link PendingChanges proposal}, and the reply says exactly
  *       what will change, with a Yes button. Only pressing it makes the
  *       change.</li>
@@ -315,6 +316,8 @@ public class ChatAgent {
             case CHECK_FIT -> checkFit(userId, intent, kind);
             case UPDATE_CARE_NOTES -> updateCareNotes(userId, intent, text, kind);
             case ADD_NOTE -> addNote(userId, intent, text, kind);
+            case DELETE_PLANT -> proposeDeletePlant(userId, intent, text, kind);
+            case DELETE_SPACE -> proposeDeleteSpace(userId, intent, text, kind);
             case CARE_QUESTION, GENERAL -> {
                 OwnedPlant plant = resolveOwned(userId, intent.plantName(), text);
                 PlantQuery query = plant != null ? PlantQuery.of(plant.getScientificName(), plant.getCommonName())
@@ -928,6 +931,87 @@ public class ChatAgent {
                 });
     }
 
+    /**
+     * Deleting a plant from the chat box, offered with a Yes button like every
+     * change. Unlike the other changes it never guesses: the plant must be
+     * named (in the message, or as "it" from the conversation), and the
+     * proposal says what is deleted with it.
+     */
+    private ChatReply proposeDeletePlant(long userId, ChatIntent intent, String text, String kind) {
+        List<OwnedPlant> plants = plantRepository.findAll(userId);
+        if (plants.isEmpty()) {
+            return ChatReply.of("You don't have any plants to delete.", kind);
+        }
+        boolean named = intent.plantName() != null && !intent.plantName().isBlank();
+        if (named && intent.plantName().toLowerCase(Locale.ROOT).trim()
+                .matches("all|everything|all of them|all( my)? plants|every plant|my plants")) {
+            return whichPlant(userId, "I delete one plant at a time, and only after you press its Yes button. "
+                    + "Which plant should I delete?", "Delete my ", kind);
+        }
+        OwnedPlant plant = (named ? matchOwned(plants, intent.plantName()) : mentionedIn(plants, text)).orElse(null);
+        if (plant == null) {
+            return named ? ChatReply.of("You don't have a plant called \"" + intent.plantName() + "\", so I didn't "
+                    + "delete anything. Your plants are: " + String.join(", ",
+                    plants.stream().map(OwnedPlant::getDisplayName).toList()) + ".", kind)
+                    : whichPlant(userId, "Which plant should I delete?", "Delete my ", kind);
+        }
+        long plantId = plant.getId();
+        return propose(userId, kind, "Delete **" + plant.getDisplayName() + "** (" + plant.getScientificName()
+                        + ") from your plants? Its watering schedule, reminders, notes and health checks are deleted "
+                        + "with it. This can't be undone.", "Yes, delete it", () -> {
+                    AgentResponse r = agent.run(AgentRequest.deletePlant(userId, plantId));
+                    return reply("Deleted **" + r.resultAs(String.class) + "** from your plants.", kind, r, List.of());
+                });
+    }
+
+    /**
+     * Deleting a room (with its spots) or one spot from the chat box, with a
+     * Yes button. The proposal lists what goes with it: its spots, the plants
+     * that become unplaced (they are not deleted) and wishlist plans for it.
+     */
+    private ChatReply proposeDeleteSpace(long userId, ChatIntent intent, String text, String kind) {
+        List<String> all = spaceManager.spacePaths(userId);
+        if (all.isEmpty()) {
+            return ChatReply.of("You don't have any rooms or spots to delete.", kind);
+        }
+        boolean named = intent.spaceName() != null && !intent.spaceName().isBlank();
+        // Without a name from the planner, a space the message itself names ("delete the bedroom")
+        Optional<SpaceComponent> found = spaceManager.findByName(userId, named ? intent.spaceName() : text);
+        if (found.isEmpty()) {
+            String yours = " You have: " + String.join(", ", all) + ".";
+            return ChatReply.of(!named
+                    ? "Which room or spot should I delete?" + yours
+                    : "You don't have a room or spot called \"" + intent.spaceName() + "\", so I didn't delete "
+                      + "anything." + yours, kind);
+        }
+        SpaceComponent space = found.get();
+        List<String> spots = space.getChildren().stream().filter(s -> !SpaceManager.isGeneralArea(s))
+                .map(SpaceComponent::getName).toList();
+        List<String> placed = space.getPlants().stream().map(OwnedPlant::getDisplayName).toList();
+        List<String> planned = spaceManager.plannedFor(userId, space).stream().map(DesiredPlant::getDisplayName).toList();
+        StringBuilder sb = new StringBuilder("Delete the ").append(space.isComposite() ? "room" : "spot")
+                .append(" **").append(space.path()).append("**?");
+        if (!spots.isEmpty()) {
+            sb.append("\n- Its spots are deleted too: ").append(String.join(", ", spots)).append('.');
+        }
+        if (!placed.isEmpty()) {
+            sb.append("\n- These plants stay in your plants, but won't be placed anywhere: ")
+              .append(String.join(", ", placed)).append('.');
+        }
+        if (!planned.isEmpty()) {
+            sb.append("\n- These wishlist plants were planned for it and lose that plan: ")
+              .append(String.join(", ", planned)).append('.');
+        }
+        sb.append("\n\nThis can't be undone.");
+        long spaceId = space.getId();
+        return propose(userId, kind, sb.toString(), "Yes, delete it", () -> {
+            AgentResponse r = agent.run(AgentRequest.deleteSpace(userId, spaceId));
+            return reply("Deleted **" + r.resultAs(String.class) + "**."
+                    + (placed.isEmpty() ? "" : " Tell me where its plants live now and I'll place them again."),
+                    kind, r, List.of(ChatAction.open("Open Room Builder", "spaces.html")));
+        });
+    }
+
     private static final Map<String, String> CARE_LABELS = Map.ofEntries(
             Map.entry("watering", "Watering"), Map.entry("wateringFrequency", "Watering frequency"),
             Map.entry("sunlight", "Sunlight"), Map.entry("careLevel", "Care level"),
@@ -1025,24 +1109,28 @@ public class ChatAgent {
         if (plants.isEmpty()) {
             return null;
         }
-        Optional<OwnedPlant> byName = matchByName(plants, name, OwnedPlant::getDisplayName, OwnedPlant::getScientificName)
+        return matchOwned(plants, name).or(() -> mentionedIn(plants, message))
+                .orElse(plants.size() == 1 ? plants.get(0) : null);
+    }
+
+    /** The owned plant with this name, nickname or species. */
+    private static Optional<OwnedPlant> matchOwned(List<OwnedPlant> plants, String name) {
+        return matchByName(plants, name, OwnedPlant::getDisplayName, OwnedPlant::getScientificName)
                 .or(() -> matchByName(plants, name,
                         p -> p.getCommonName() != null ? p.getCommonName() : p.getScientificName(), OwnedPlant::getScientificName));
-        if (byName.isPresent()) {
-            return byName.get();
+    }
+
+    /** The first owned plant the message mentions by name, common name or genus. */
+    private static Optional<OwnedPlant> mentionedIn(List<OwnedPlant> plants, String message) {
+        if (message == null || message.isBlank()) {
+            return Optional.empty();
         }
-        if (message != null && !message.isBlank()) {
-            String m = message.toLowerCase(Locale.ROOT);
-            Optional<OwnedPlant> mentioned = plants.stream()
-                    .filter(p -> m.contains(p.getDisplayName().toLowerCase(Locale.ROOT))
-                            || (p.getCommonName() != null && m.contains(p.getCommonName().toLowerCase(Locale.ROOT)))
-                            || m.contains(p.getScientificName().split(" ")[0].toLowerCase(Locale.ROOT)))
-                    .findFirst();
-            if (mentioned.isPresent()) {
-                return mentioned.get();
-            }
-        }
-        return plants.size() == 1 ? plants.get(0) : null;
+        String m = message.toLowerCase(Locale.ROOT);
+        return plants.stream()
+                .filter(p -> m.contains(p.getDisplayName().toLowerCase(Locale.ROOT))
+                        || (p.getCommonName() != null && m.contains(p.getCommonName().toLowerCase(Locale.ROOT)))
+                        || m.contains(p.getScientificName().split(" ")[0].toLowerCase(Locale.ROOT)))
+                .findFirst();
     }
 
     /**

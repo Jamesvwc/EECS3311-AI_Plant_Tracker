@@ -1,4 +1,6 @@
-FROM eclipse-temurin:17-jre-jammy
+# PlantOrganizer is built for Java 21 (pom.xml java.version), so the course's 17 image is raised to 21.
+# API keys are NOT copied into this image: pass them at run time (docker run --env-file ...).
+FROM eclipse-temurin:21-jre-jammy
 RUN apt-get update && apt-get install -y --no-install-recommends python3-venv \
     && rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv /opt/runner

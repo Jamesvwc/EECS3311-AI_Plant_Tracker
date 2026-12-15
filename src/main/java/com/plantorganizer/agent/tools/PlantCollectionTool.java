@@ -14,6 +14,7 @@ import com.plantorganizer.plants.DesiredPlant;
 import com.plantorganizer.plants.OwnedPlant;
 import com.plantorganizer.plants.PlantRepository;
 import com.plantorganizer.recommendation.RecommendationEngine;
+import com.plantorganizer.schedule.ScheduleManager;
 import com.plantorganizer.spaces.SpaceManager;
 import com.plantorganizer.user.User;
 import com.plantorganizer.user.UserRepository;
@@ -24,7 +25,7 @@ import com.plantorganizer.user.UserRepository;
  * research. Stage 1 had AgentController save plants directly; routing it
  * through a tool lets the chat box (CLI) and the GUI share one path.
  *
- * Actions: addOwned, addDesired, updateWatering.
+ * Actions: addOwned, addDesired, updateWatering, deleteOwned.
  */
 public class PlantCollectionTool implements Tool {
 
@@ -33,15 +34,18 @@ public class PlantCollectionTool implements Tool {
     private final AgentMemory memory;
     private final RecommendationEngine recommendationEngine;
     private final UserRepository userRepository;
+    private final ScheduleManager scheduleManager;
     private final Clock clock;
 
     PlantCollectionTool(PlantRepository plantRepository, SpaceManager spaceManager, AgentMemory memory,
-                        RecommendationEngine recommendationEngine, UserRepository userRepository, Clock clock) {
+                        RecommendationEngine recommendationEngine, UserRepository userRepository,
+                        ScheduleManager scheduleManager, Clock clock) {
         this.plantRepository = plantRepository;
         this.spaceManager = spaceManager;
         this.memory = memory;
         this.recommendationEngine = recommendationEngine;
         this.userRepository = userRepository;
+        this.scheduleManager = scheduleManager;
         this.clock = clock;
     }
 
@@ -57,6 +61,7 @@ public class PlantCollectionTool implements Tool {
             case "addOwned" -> addOwned(userId, args);
             case "addDesired" -> addDesired(userId, args);
             case "updateWatering" -> updateWatering(userId, args);
+            case "deleteOwned" -> deleteOwned(userId, args);
             default -> throw new IllegalArgumentException("Unknown plant collection action");
         };
     }
@@ -117,6 +122,23 @@ public class PlantCollectionTool implements Tool {
         memory.savePreference(userId, UserPreference.Kind.LIKE, "wants " + plant.getDisplayName()
                 + " (" + plant.getScientificName() + ")");
         return plantRepository.saveDesired(plant);
+    }
+
+    /**
+     * Deletes an owned plant: takes it out of its space, drops its watering
+     * schedule, then deletes it with its notes, photos and health checks.
+     * Returns the deleted plant's name.
+     */
+    private String deleteOwned(long userId, Map<String, Object> args) {
+        OwnedPlant plant = plantRepository.findOwned(userId, ToolArgs.required(args, "plantId", Long.class));
+        String name = plant.getDisplayName();
+        if (plant.getSpot() != null) {
+            spaceManager.unassignPlant(userId, plant.getId());
+        }
+        scheduleManager.removePlant(userId, plant.getId());
+        plantRepository.delete(plant);
+        recommendationEngine.markStale(userId);
+        return name;
     }
 
     private OwnedPlant updateWatering(long userId, Map<String, Object> args) {

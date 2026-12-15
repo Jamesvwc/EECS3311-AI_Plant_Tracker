@@ -32,7 +32,9 @@ public final class CommandSuggestions {
             Map.entry("NOTIFICATIONS_OFF", "/notifications off [<plant>]"),
             Map.entry("CHECK_FIT", "/wishlist fit <wishlist item> --room \"<room>\" [--spot \"<spot>\"]"),
             Map.entry("UPDATE_CARE_NOTES", "/plants care <plant> --watering <amount> --frequency \"<how often>\" ... (see /help plants care)"),
-            Map.entry("ADD_NOTE", "/plants note <plant> \"<note>\""));
+            Map.entry("ADD_NOTE", "/plants note <plant> \"<note>\""),
+            Map.entry("DELETE_PLANT", "/plants remove <plant>"),
+            Map.entry("DELETE_SPACE", "/spaces remove \"<room>\" [--spot \"<spot>\"]"));
 
     private CommandSuggestions() {
     }
@@ -68,6 +70,7 @@ public final class CommandSuggestions {
                     ? "/wishlist fit " + wishlistRef(plant, find) + (space != null ? " --room " + quote(space) : "") : null;
             case "ADD_NOTE" -> plant != null && details != null
                     ? "/plants note " + ownedRef(plant, find) + " " + quote(details) : null;
+            case "DELETE_PLANT" -> plant != null ? "/plants remove " + ownedRef(plant, find) : null;
             default -> null; // GENERAL, CARE_QUESTION (questions) and UPDATE_CARE_NOTES (needs explicit fields)
         };
     }

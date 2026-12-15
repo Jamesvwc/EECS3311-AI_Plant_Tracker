@@ -26,3 +26,17 @@ docs
 
 # demo videos
 *.mov
+
+# Stage 3 KUMA evaluation kit: local-only files
+Stage3/course-demo/.venv/
+Stage3/course-demo/my-agent.jar
+Stage3/course-demo/java-example/target/
+
+# Raw KUMA evidence: commit only reviewed, redacted copies
+Stage3/course-demo/results/
+
+# Stage 3 task files
+Stage3/stage3-report.md
+Stage3/task3-review-notes.md
+Stage3/tasks5-8-plan.md
+Stage3/behavioural-requirements.md

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.plantorganizer.common.InvalidInputException;
+import com.plantorganizer.plants.DesiredPlant;
 import com.plantorganizer.plants.HealthRecord;
 import com.plantorganizer.plants.OwnedPlant;
 import com.plantorganizer.plants.PlantRepository;
@@ -142,17 +143,53 @@ public class SpaceManager {
         spaceRepository.save(space);
     }
 
-    /** Deletes a space and everything inside it; its plants become unplaced, not deleted. */
+    /**
+     * Deletes a space with everything inside it. Its plants are only unplaced,
+     * and wishlist plants planned for it lose that plan (instead of pointing
+     * at a space that no longer exists).
+     */
     public void deleteSpace(long userId, long spaceId) {
         SpaceComponent space = spaceRepository.findOwned(userId, spaceId);
         for (OwnedPlant plant : space.getPlants()) {
             plant.getSpot().release(plant);
             plantRepository.save(plant);
         }
+        for (DesiredPlant desired : plannedFor(userId, space)) {
+            desired.setIntendedSpaceId(null);
+            plantRepository.saveDesired(desired);
+        }
         if (space.getParent() != null) {
             space.getParent().remove(space);
         }
         spaceRepository.delete(space);
+    }
+
+    /** Every room and spot by its path, for naming them to the user. Rooms' general areas are left out. */
+    @Transactional(readOnly = true)
+    public List<String> spacePaths(long userId) {
+        return spaceRepository.findAll(userId).stream().filter(s -> !isGeneralArea(s)).map(SpaceComponent::path)
+                .sorted().toList();
+    }
+
+    /** The spot a room keeps for plants placed in the room itself; it is not one the user made. */
+    public static boolean isGeneralArea(SpaceComponent space) {
+        return !space.isComposite() && GENERAL_AREA.equals(space.getName());
+    }
+
+    /** Wishlist plants planned for this space or any space inside it. */
+    @Transactional(readOnly = true)
+    public List<DesiredPlant> plannedFor(long userId, SpaceComponent space) {
+        List<Long> ids = withDescendants(space);
+        return plantRepository.findDesired(userId).stream()
+                .filter(d -> d.getIntendedSpaceId() != null && ids.contains(d.getIntendedSpaceId())).toList();
+    }
+
+    private static List<Long> withDescendants(SpaceComponent space) {
+        List<Long> ids = new ArrayList<>(List.of(space.getId()));
+        for (SpaceComponent child : space.getChildren()) {
+            ids.addAll(withDescendants(child));
+        }
+        return ids;
     }
 
     public static String pathOf(OwnedPlant plant) {

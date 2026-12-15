@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +29,15 @@ public class ToolManager {
 
     public void registerTool(Tool tool) {
         tools.put(tool.type(), tool);
+    }
+
+    /**
+     * Wraps every registered tool with a decorator (Decorator pattern). Used by
+     * the Stage 3 evaluation mode to record each tool call as a trace span
+     * without changing the tools themselves.
+     */
+    public void decorateTools(UnaryOperator<Tool> decorator) {
+        tools.replaceAll((type, tool) -> decorator.apply(tool));
     }
 
     public Set<ToolType> availableTools() {

@@ -40,6 +40,14 @@ public class CommandHistory {
         return Optional.of(command.description());
     }
 
+    /**
+     * Forgets the user's undo history. The Stage 3 evaluation mode calls this
+     * after seeding its starting schedule, so "undo" cannot undo the seeding.
+     */
+    public synchronized void clear(long userId) {
+        history.remove(userId);
+    }
+
     public synchronized Optional<String> peekLast(long userId) {
         Deque<ScheduleCommand> commands = history.get(userId);
         return commands == null || commands.isEmpty() ? Optional.empty() : Optional.of(commands.peek().description());

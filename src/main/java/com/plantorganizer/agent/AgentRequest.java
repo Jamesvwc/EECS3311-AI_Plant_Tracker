@@ -22,7 +22,8 @@ public record AgentRequest(Type type, long userId, Map<String, Object> params) {
         WATERING_OVERVIEW, MARK_WATERED, SET_NOTIFICATIONS,
         ANALYZE_HEALTH, RESEARCH_HEALTH,
         RECOMMEND_LEARNED, RECOMMEND_FOR_CONSTRAINTS,
-        CHECK_DESIRED_FIT, PLACE_PLANT, ANSWER_QUESTION
+        CHECK_DESIRED_FIT, PLACE_PLANT, ANSWER_QUESTION,
+        DELETE_PLANT, DELETE_SPACE
     }
 
     public AgentRequest {
@@ -126,6 +127,16 @@ public record AgentRequest(Type type, long userId, Map<String, Object> params) {
 
     public static AgentRequest placePlant(long userId, long plantId, long spaceId) {
         return of(Type.PLACE_PLANT, userId, "plantId", plantId, "spaceId", spaceId);
+    }
+
+    /** Deletes an owned plant with its notes, health checks, photos and schedule. */
+    public static AgentRequest deletePlant(long userId, long plantId) {
+        return of(Type.DELETE_PLANT, userId, "plantId", plantId);
+    }
+
+    /** Deletes a room (with its spots) or a spot. Its plants stay in the collection, unplaced. */
+    public static AgentRequest deleteSpace(long userId, long spaceId) {
+        return of(Type.DELETE_SPACE, userId, "spaceId", spaceId);
     }
 
     /** CLI chat: a care or general question, optionally about a known species. */

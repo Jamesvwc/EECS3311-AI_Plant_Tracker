@@ -77,6 +77,20 @@
 			<artifactId>jline-terminal-jni</artifactId>
 			<version>${jline.version}</version>
 		</dependency>
+		<!--
+			Stage 3: trace export for the KUMA evaluation entry point
+			(the eval-session flag of the server JAR, package com.plantorganizer.eval).
+			Versions come from Spring Boot's OpenTelemetry BOM. Nothing here is
+			auto-configured: the spans are only created in the eval profile.
+		-->
+		<dependency>
+			<groupId>io.opentelemetry</groupId>
+			<artifactId>opentelemetry-sdk</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.opentelemetry</groupId>
+			<artifactId>opentelemetry-exporter-otlp</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa-test</artifactId>

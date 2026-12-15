@@ -70,7 +70,7 @@ public class ToolFactory {
             case IDENTIFY_PLANT -> new IdentifyPlantTool(imageProcessor, plantIdentifier);
             case LOOKUP_PLANT_INFO -> new PlantInfoTool(plantInfoService, llm, jsonMapper);
             case PLANT_COLLECTION -> new PlantCollectionTool(plantRepository, spaceManager, memory,
-                    recommendationEngine, userRepository, clock);
+                    recommendationEngine, userRepository, scheduleManager, clock);
             case CALENDAR -> new CalendarTool(scheduleManager, notificationService);
             case ANALYZE_HEALTH -> new HealthAnalysisTool(plantRepository, imageProcessor, plantIdentifier,
                     plantInfoService, llm, jsonMapper, clock);

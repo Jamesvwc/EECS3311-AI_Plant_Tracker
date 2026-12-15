@@ -9,7 +9,8 @@ import com.plantorganizer.spaces.SpaceManager;
  * the user says where it is, and gives the agent a description of the user's
  * spaces for placement advice (F01) and recommendations.
  *
- * Actions: assign, describe.
+ * Actions: assign, describe, delete (a room with its spots, or one spot;
+ * its plants stay in the collection, unplaced).
  */
 public class SpaceTool implements Tool {
 
@@ -31,6 +32,12 @@ public class SpaceTool implements Tool {
             case "assign" -> spaceManager.assignPlant(userId, ToolArgs.required(args, "plantId", Long.class),
                     ToolArgs.required(args, "spaceId", Long.class));
             case "describe" -> spaceManager.describeSpaces(userId);
+            case "delete" -> {
+                long spaceId = ToolArgs.required(args, "spaceId", Long.class);
+                String path = spaceManager.getSpace(userId, spaceId).path();
+                spaceManager.deleteSpace(userId, spaceId);
+                yield path;
+            }
             default -> throw new IllegalArgumentException("Unknown space action");
         };
     }

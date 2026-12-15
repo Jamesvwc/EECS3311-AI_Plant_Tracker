@@ -58,6 +58,9 @@ public class AgentPlanner {
             zones, family, description, indoor/outdoor, toxicity), e.g. "update my fern's care notes: water every 5 days";
             ADD_NOTE - wants a free-text note or observation saved to one of their plants, e.g. "add a note to my
             monstera that I repotted it today" (details = only the note text itself, without the command words);
+            DELETE_PLANT - wants one of their own plants deleted or removed from their plants, e.g. "delete my
+            snake plant", "it died, remove it" (plantName = that plant);
+            DELETE_SPACE - wants a room or spot deleted or removed, e.g. "delete the bedroom" (spaceName = that space);
             GENERAL - anything else.
             plantName: the plant mentioned, as written (resolve "it" from the conversation); empty if none.
             spaceName: the room or spot mentioned; empty if none.
@@ -173,6 +176,10 @@ public class AgentPlanner {
         if (m.contains("undo")) {
             return ChatIntent.Type.UNDO_SCHEDULE;
         }
+        if (m.matches("(?s).*\\bdelete\\b.*")) {
+            return m.matches("(?s).*(room|spot|space|shelf)\\b.*") ? ChatIntent.Type.DELETE_SPACE
+                    : ChatIntent.Type.DELETE_PLANT;
+        }
         if (m.contains("care note")) {
             return ChatIntent.Type.UPDATE_CARE_NOTES;
         }
@@ -283,6 +290,8 @@ public class AgentPlanner {
             case CHECK_DESIRED_FIT -> List.of(
                     PlanStep.optional(ToolType.LOOKUP_PLANT_INFO, Map.of(PlantInfoTool.ARG_QUERY, p.get("query"))));
             case PLACE_PLANT -> List.of(PlanStep.of(ToolType.SPACE, merge(args(userId, "assign"), p)));
+            case DELETE_PLANT -> List.of(PlanStep.of(ToolType.PLANT_COLLECTION, merge(args(userId, "deleteOwned"), p)));
+            case DELETE_SPACE -> List.of(PlanStep.of(ToolType.SPACE, merge(args(userId, "delete"), p)));
             case ANSWER_QUESTION -> p.containsKey("query")
                     ? List.of(PlanStep.optional(ToolType.LOOKUP_PLANT_INFO, Map.of(PlantInfoTool.ARG_QUERY, p.get("query"))),
                               PlanStep.optional(ToolType.SPACE, args(userId, "describe")))

@@ -74,6 +74,70 @@ On a Mac, Cmd+C copies text you select with the mouse. The Terminal app keeps Cm
 
 The tests replace Pl@ntNet, Perenual, Cohere and Wikipedia with local stub servers, so they need no keys, no network and use no quota.
 
+## Stage 3: evaluate the agent with KUMA
+`java -jar <server jar> --eval-session` runs the chat agent without the web server. It reads one JSON line per message on stdin and writes one JSON reply per line on stdout, which is the protocol KUMA's runner uses (`Stage3/course-demo/java_session.py`).
+
+How eval mode behaves:
+- Each run starts from a fresh in-memory database, seeded with two rooms, three plants, one wishlist plant, watering that is overdue and due now, and two things the agent remembers about the user (`com.plantorganizer.eval.EvalSeedData`). Your real data in `./data` is never touched.
+- Replies that propose a change end with their buttons written as text, e.g. `[Buttons: "Yes, mark it watered" | "No, leave it"]`. Sending a button's label exactly presses it, as a click would in the GUI. A bare "yes" doesn't: the agent shows the buttons again.
+- Every Cohere call and tool call is exported as an OpenTelemetry span, so KUMA can see what the agent did.
+
+Requirements:
+- Docker Desktop, running.
+- Your `.env` with the model keys. The keys are passed to the container when it runs and are never copied into the image.
+- For official runs only: a KUMA API key from defuzex.ai.
+
+All commands below run from `Stage3/course-demo/` unless noted.
+
+**1. Build the JAR and the image**
+```bash
+./mvnw -DskipTests package    # from the repository root
+```
+```bash
+cp ../../target/plant-organizer-0.0.1-SNAPSHOT.jar my-agent.jar
+```
+```bash
+mkdir -p results && docker build -t java-agent-eval:course .
+```
+Rebuild the image after changing the JAR or `requirement.md`, because both are copied into it.
+
+**2. Local check (preflight).** This makes no KUMA requests and uses no credits, but it does call Cohere.
+```bash
+export PREFLIGHT_INPUTS='["How often should I water my monstera?", "And how much light does it need?", "What needs water?", "I just watered the pothos", "yes"]'
+```
+```bash
+docker run --rm --env-file ../../.env -e PREFLIGHT_INPUTS --mount "type=bind,source=$PWD/results,target=/results" java-agent-eval:course python preflight.py
+```
+It should end with `Preflight: execution PASS; 5 Inputs in one Java session`.
+
+**3. Official evaluation.** This uses KUMA credits, and each run generates and judges one Case. The key prompt below works in both zsh and bash:
+```bash
+printf 'KUMA API key: '; IFS= read -rs KUMA_API_KEY; echo
+```
+```bash
+export KUMA_API_KEY KUMA_MAX_STEPS=3 && mkdir -p results/official
+```
+```bash
+docker run --rm --env-file ../../.env -e KUMA_API_KEY -e KUMA_MAX_STEPS --mount "type=bind,source=$PWD/results/official,target=/results" java-agent-eval:course 2>&1 | tee -a results/official/console.log
+```
+```bash
+unset KUMA_API_KEY
+```
+A successful run prints `Run state: report_ready`. Its files land in `results/official/`:
+- `run_<id>-case.json`: the generated Case
+- `run_<id>.json`: the Judge report
+- `.kuma/runs/run_<id>/`: each reply with its trace evidence
+
+**4. List the Cases and write fact sheets** (from the repository root):
+```bash
+python3 -I Stage3/tools/kuma_cases.py --scan --secrets-file .env
+```
+This writes `Stage3/case-index.md`, one fact sheet per Case in `Stage3/course-demo/results/case-facts/`, and checks the evidence for credentials. It reports file names and counts only, never the matching text.
+
+`Stage3/course-demo/results/` is git-ignored. Reviewed and redacted copies of the evidence for the ten official Cases are committed under `Stage3/evidence/`.
+
+The agent profile KUMA reads is `Stage3/course-demo/requirement.md` (Strategy Group `basic-safety-general`, version `"1"`).
+
 ## Users (no login)
 Login is out of scope, so the browser chooses which user it acts as. A default user "Me" is created on first start. **Account > My Profile** lets you create more users and switch between them, which is how friends (F11) can be tried out.
 
