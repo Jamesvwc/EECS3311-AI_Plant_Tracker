@@ -11,7 +11,8 @@ import com.plantorganizer.schedule.availability.AvailabilityInput;
  * subsystem.
  *
  * Actions: generate (F02), availability (F03), undo (F03), overview (F04),
- * water (F04), notifications (F04).
+ * water (F04), notifications (F04), and planned (read-only: the saved
+ * schedule's dates per plant, so chat answers about watering use real dates).
  */
 public class CalendarTool implements Tool {
 
@@ -37,6 +38,7 @@ public class CalendarTool implements Tool {
                     ToolArgs.required(args, "input", AvailabilityInput.class));
             case "undo" -> scheduleManager.undoLast(userId);
             case "overview" -> notificationService.getWateringOverview(userId);
+            case "planned" -> scheduleManager.describePlanned(userId);
             case "water" -> scheduleManager.recordWatering(userId, ToolArgs.required(args, "plantId", Long.class));
             case "notifications" -> {
                 long plantId = ToolArgs.required(args, "plantId", Long.class);

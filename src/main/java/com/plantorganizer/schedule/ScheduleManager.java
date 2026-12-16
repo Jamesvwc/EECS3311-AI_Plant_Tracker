@@ -57,6 +57,9 @@ public class ScheduleManager {
     private static final Logger log = LoggerFactory.getLogger(ScheduleManager.class);
     static final int HORIZON_DAYS = 56;
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("EEE MMM d, HH:mm", Locale.ENGLISH);
+    /** How far ahead {@link #describePlanned} lists every planned watering. */
+    public static final int PLANNED_SUMMARY_DAYS = 14;
+    private static final DateTimeFormatter DATED = DateTimeFormatter.ofPattern("EEE yyyy-MM-dd HH:mm", Locale.ENGLISH);
 
     private final CalendarEntryJpaRepository entries;
     private final PlantRepository plantRepository;
@@ -321,6 +324,52 @@ public class ScheduleManager {
     public Optional<LocalDateTime> nextDue(long plantId) {
         return entries.findByPlantIdAndStatusOrderByDueAt(plantId, CalendarEntry.Status.PLANNED).stream()
                 .map(CalendarEntry::getDueAt).findFirst();
+    }
+
+    /**
+     * The saved watering schedule as one line per owned plant, for the chat
+     * agent's answers. Each line gives the last recorded watering, the
+     * plant's interval, planned waterings that are past due, and every
+     * planned watering in the next {@value #PLANNED_SUMMARY_DAYS} days. When
+     * none falls in that window it gives the next one after it, and a plant
+     * with nothing planned says so, so the model never has to guess a date.
+     */
+    @Transactional(readOnly = true)
+    public List<String> describePlanned(long userId) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime until = now.plusDays(PLANNED_SUMMARY_DAYS);
+        List<String> lines = new ArrayList<>();
+        for (OwnedPlant plant : plantRepository.findAll(userId)) {
+            List<LocalDateTime> planned = entries.findByPlantIdAndStatusOrderByDueAt(plant.getId(), CalendarEntry.Status.PLANNED)
+                    .stream().map(CalendarEntry::getDueAt).toList();
+            List<LocalDateTime> pastDue = planned.stream().filter(d -> d.isBefore(now)).toList();
+            List<LocalDateTime> soon = planned.stream().filter(d -> !d.isBefore(now) && !d.isAfter(until)).toList();
+            Optional<LocalDateTime> later = planned.stream().filter(d -> d.isAfter(until)).findFirst();
+
+            StringBuilder line = new StringBuilder(plant.getDisplayName()).append(": ");
+            line.append(plant.getLastWateredAt() == null ? "no watering recorded yet"
+                    : "last watered " + plant.getLastWateredAt().format(DATED));
+            if (plant.getWateringIntervalDays() != null) {
+                line.append("; waters about every ").append(plant.getWateringIntervalDays()).append(" days");
+            }
+            if (!pastDue.isEmpty()) {
+                line.append("; planned but not done yet: ").append(dated(pastDue));
+            }
+            if (!soon.isEmpty()) {
+                line.append("; planned in the next ").append(PLANNED_SUMMARY_DAYS).append(" days: ").append(dated(soon));
+            } else if (later.isPresent()) {
+                line.append("; nothing planned in the next ").append(PLANNED_SUMMARY_DAYS).append(" days, next planned ")
+                        .append(later.get().format(DATED));
+            } else if (pastDue.isEmpty()) {
+                line.append("; no watering planned");
+            }
+            lines.add(line.toString());
+        }
+        return lines;
+    }
+
+    private static String dated(List<LocalDateTime> times) {
+        return times.stream().map(t -> t.format(DATED)).collect(Collectors.joining(", "));
     }
 
     @Transactional(readOnly = true)

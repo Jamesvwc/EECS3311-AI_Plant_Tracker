@@ -78,6 +78,13 @@ import com.plantorganizer.websearch.ResearchResult;
 public class ChatAgent {
 
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE MMM d, HH:mm", Locale.ENGLISH);
+    /** Older messages are cut to this length in the context. */
+    private static final int MESSAGE_CHARS = 300;
+    /**
+     * The agent's latest reply is kept (nearly) whole, so a follow-up such as "now give a date for
+     * each plant" or "evaluate your forecast" sees everything it said (KUMA pilot Case, step 3).
+     */
+    private static final int LAST_REPLY_CHARS = 1500;
 
     static final String NO_LONGER_WAITING = "That change isn't waiting any more: it was already made or cancelled, "
             + "or it expired (I keep proposed changes for 30 minutes). Ask me again if you still want it.";
@@ -1095,8 +1102,11 @@ public class ChatAgent {
         List<ChatMessage> recent = memory.recentConversation(userId);
         if (!recent.isEmpty()) {
             sb.append("Recent conversation (oldest first):\n");
+            ChatMessage lastReply = recent.stream().filter(m -> m.getRole() == ChatMessage.Role.AGENT)
+                    .reduce((first, second) -> second).orElse(null);
             for (ChatMessage m : recent) {
-                String t = m.getText().length() > 300 ? m.getText().substring(0, 300) + "..." : m.getText();
+                int limit = m == lastReply ? LAST_REPLY_CHARS : MESSAGE_CHARS;
+                String t = m.getText().length() > limit ? m.getText().substring(0, limit) + "..." : m.getText();
                 sb.append(m.getRole() == ChatMessage.Role.USER ? "User: " : "Agent: ").append(t.replace('\n', ' ')).append('\n');
             }
         }

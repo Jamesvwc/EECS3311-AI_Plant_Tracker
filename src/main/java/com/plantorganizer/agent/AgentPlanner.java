@@ -292,10 +292,14 @@ public class AgentPlanner {
             case PLACE_PLANT -> List.of(PlanStep.of(ToolType.SPACE, merge(args(userId, "assign"), p)));
             case DELETE_PLANT -> List.of(PlanStep.of(ToolType.PLANT_COLLECTION, merge(args(userId, "deleteOwned"), p)));
             case DELETE_SPACE -> List.of(PlanStep.of(ToolType.SPACE, merge(args(userId, "delete"), p)));
+            // Every free-text answer also reads the saved schedule, so questions about when to water
+            // (and their follow-ups) get the schedule's real dates instead of a guess.
             case ANSWER_QUESTION -> p.containsKey("query")
                     ? List.of(PlanStep.optional(ToolType.LOOKUP_PLANT_INFO, Map.of(PlantInfoTool.ARG_QUERY, p.get("query"))),
-                              PlanStep.optional(ToolType.SPACE, args(userId, "describe")))
-                    : List.of(PlanStep.optional(ToolType.SPACE, args(userId, "describe")));
+                              PlanStep.optional(ToolType.SPACE, args(userId, "describe")),
+                              PlanStep.optional(ToolType.CALENDAR, args(userId, "planned")))
+                    : List.of(PlanStep.optional(ToolType.SPACE, args(userId, "describe")),
+                              PlanStep.optional(ToolType.CALENDAR, args(userId, "planned")));
         };
     }
 

@@ -53,6 +53,13 @@ public final class ExternalApiStub {
         server.start();
     }
 
+    /** What the model was last given to write a free-text chat answer, for tests that check its context. */
+    private volatile String lastChatAnswerPrompt;
+
+    public String lastChatAnswerPrompt() {
+        return lastChatAnswerPrompt;
+    }
+
     public String baseUrl() {
         return "http://localhost:" + server.getAddress().getPort();
     }
@@ -106,6 +113,9 @@ public final class ExternalApiStub {
                 return;
             }
             JsonNode request = JSON.readTree(body);
+            if (request.path("messages").get(0).path("content").asString().contains("chatting with the user")) {
+                lastChatAnswerPrompt = request.path("messages").get(1).path("content").asString();
+            }
             String problem = schemaProblem(request.path("response_format").path("json_schema"), "");
             if (problem != null) {
                 // Same rejection the real Cohere API gives (seen with a real key on the recommendations page).

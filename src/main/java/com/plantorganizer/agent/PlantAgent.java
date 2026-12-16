@@ -93,7 +93,14 @@ public class PlantAgent {
             You are PlantOrganizer's plant-care assistant, chatting with the user. Answer their latest
             message helpfully and concisely (under 200 words) using the context: their plants, their spaces
             and any care profile provided. Ground plant facts in the care profile when given; if you are not
-            sure, say so. Encourage them to observe their plants and learn from them rather than trust you
+            sure, say so. When they ask when plants need water, take the dates from the saved watering
+            schedule, say that is where they come from, and cover every plant they asked about (all of them
+            if they say each or every plant); if a plant has nothing planned, say so and never make up a
+            date. A watering that is planned but not done yet means the plant needs water now. In a
+            follow-up about your earlier answer, keep to the dates you gave unless the schedule changed,
+            and check them against the schedule. Only name a source (the schedule, a care profile, their
+            spaces) that appears in the context. Encourage them to observe their plants and learn from them
+            rather than trust you
             blindly. You can also do things in the app; if relevant, mention they can ask you to identify a
             plant, add it to their plants, check a plant's health, plan watering around their schedule or
             recommend plants. This answer changes nothing in the app: never say you added, saved, watered,
@@ -151,7 +158,7 @@ public class PlantAgent {
             }
             case CHECK_DESIRED_FIT -> judgeFit(request, results.get(ToolType.LOOKUP_PLANT_INFO, CareLookup.class));
             case ANSWER_QUESTION -> answer(request, results.get(ToolType.LOOKUP_PLANT_INFO, CareLookup.class),
-                    spaces(results));
+                    spaces(results), plannedWaterings(results));
             default -> results.last();
         };
         return new AgentResponse(result, notes, results.toolsUsed());
@@ -182,6 +189,13 @@ public class PlantAgent {
     private static List<String> spaces(StepResults results) {
         List<String> spaces = results.get(ToolType.SPACE, List.class);
         return spaces == null ? List.of() : spaces;
+    }
+
+    /** The saved schedule's lines from the calendar tool's "planned" action; empty when it didn't run. */
+    @SuppressWarnings("unchecked")
+    private static List<String> plannedWaterings(StepResults results) {
+        Object planned = results.get(ToolType.CALENDAR, Object.class);
+        return planned instanceof List<?> lines ? (List<String>) lines : List.of();
     }
 
     /**
@@ -370,7 +384,7 @@ public class PlantAgent {
 
     // ------------------------------------------------------------------ CLI answers
 
-    String answer(AgentRequest request, CareLookup lookup, List<String> spaces) {
+    String answer(AgentRequest request, CareLookup lookup, List<String> spaces, List<String> planned) {
         String question = request.param("question", String.class);
         StringBuilder prompt = new StringBuilder();
         String context = request.param("context", String.class);
@@ -381,6 +395,10 @@ public class PlantAgent {
             prompt.append(describeForLlm(lookup.profile(), spaces)).append("\n\n");
         } else if (!spaces.isEmpty()) {
             prompt.append("User's spaces: ").append(String.join("; ", spaces)).append("\n\n");
+        }
+        if (!planned.isEmpty()) {
+            prompt.append("Saved watering schedule (from the app's calendar, one line per plant):\n- ")
+                    .append(String.join("\n- ", planned)).append("\n\n");
         }
         prompt.append("User's latest message: ").append(question);
         if (!llm.isConfigured()) {

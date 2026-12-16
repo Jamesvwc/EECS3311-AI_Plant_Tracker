@@ -33,7 +33,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.plantorganizer.memory.AgentMemory;
+import com.plantorganizer.memory.ChatMessage;
 import com.plantorganizer.notification.NotificationService;
+import com.plantorganizer.schedule.ScheduleManager;
 import com.plantorganizer.support.ExternalApiStub;
 import com.plantorganizer.support.MutableClock;
 
@@ -80,6 +83,12 @@ class FeaturesIntegrationTest {
     private WebApplicationContext context;
     @Autowired
     private NotificationService notificationService;
+    @Autowired
+    private ScheduleManager scheduleManager;
+    @Autowired
+    private AgentMemory memory;
+    @Autowired
+    private ChatAgent chatAgent;
 
     private MockMvc mvc;
     private String user;
@@ -384,6 +393,42 @@ class FeaturesIntegrationTest {
         JsonNode deleted = approve(plant);
         assertThat(deleted.path("text").asString()).isEqualTo("Deleted **Snake plant** from your plants.");
         assertThat(call(get("/api/plants"), null).size()).isZero();
+    }
+
+    /** KUMA pilot Case (run_b85634d4...): a watering forecast answered without the saved schedule's dates. */
+    @Test
+    void chatAnswersAboutWateringUseTheSavedScheduleAndFollowUpsSeeItChange() throws Exception {
+        long snakeId = addPlant("Dracaena trifasciata", "Snake plant");
+        long monsteraId = addPlant("Monstera deliciosa", "Monstera");
+        String snakeNext = scheduleManager.nextDue(snakeId).orElseThrow().toLocalDate().toString();
+
+        JsonNode forecast = chat("which of my plants will need watering over the next 7 days? give a date for each plant");
+        assertThat(forecast.path("intent").asString()).isEqualTo("GENERAL");
+        assertThat(forecast.path("toolsUsed").valueStream().map(JsonNode::asString).toList()).contains("SPACE", "CALENDAR");
+        assertThat(STUB.lastChatAnswerPrompt())
+                .contains("Saved watering schedule")
+                .contains("Snake plant: no watering recorded yet")
+                .contains("Monstera: no watering recorded yet")
+                .contains(snakeNext);
+
+        // A follow-up after an approved change reads the schedule again, so it sees the new watering.
+        approve(chat("I watered the snake plant"));
+        chat("and when does each plant need water after that?");
+        assertThat(STUB.lastChatAnswerPrompt()).contains("Snake plant: last watered Thu 2026-11-12 12:00");
+
+        // The latest reply stays whole in the context, so a follow-up about it sees every plant it covered;
+        // older messages are still cut short.
+        long userId = Long.parseLong(user);
+        String olderReply = "Monstera: Thu 2026-11-19. ".repeat(20);
+        String latestReply = "Golden pothos: Fri 2026-11-20. ".repeat(30) + "Snake plant: Tue 2026-11-24.";
+        memory.remember(userId, ChatMessage.Role.AGENT, olderReply);
+        memory.remember(userId, ChatMessage.Role.AGENT, latestReply);
+        assertThat(chatAgent.context(userId)).contains(latestReply.strip()).doesNotContain(olderReply.strip());
+
+        // A plant with nothing planned says so, instead of leaving the model to guess a date.
+        scheduleManager.removePlant(Long.parseLong(user), monsteraId);
+        assertThat(scheduleManager.describePlanned(Long.parseLong(user)))
+                .anySatisfy(line -> assertThat(line).startsWith("Monstera: ").endsWith("; no watering planned"));
     }
 
     @Test
