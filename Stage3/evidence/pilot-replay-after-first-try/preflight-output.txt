@@ -1,0 +1,21 @@
+2026-12-16T04:19:39.719Z  INFO 8 --- [PlantOrganizer] [           main] c.p.PlantOrganizerApplication            : Starting PlantOrganizerApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 8 (/workspace/my-agent.jar started by root in /workspace)
+2026-12-16T04:19:39.720Z  INFO 8 --- [PlantOrganizer] [           main] c.p.PlantOrganizerApplication            : The following 1 profile is active: "eval"
+2026-12-16T04:19:41.429Z  INFO 8 --- [PlantOrganizer] [           main] c.p.PlantOrganizerApplication            : Started PlantOrganizerApplication in 1.883 seconds (process running for 2.097)
+2026-12-16T04:19:41.665Z  INFO 8 --- [PlantOrganizer] [           main] c.p.schedule.ScheduleManager             : Scheduled Monstera with Fallback (best effort) (7 entries)
+2026-12-16T04:19:41.674Z  INFO 8 --- [PlantOrganizer] [           main] c.p.schedule.ScheduleManager             : Scheduled Golden pothos with Grouped with other plants (7 entries)
+2026-12-16T04:19:41.681Z  INFO 8 --- [PlantOrganizer] [           main] c.p.schedule.ScheduleManager             : Scheduled Snake plant with Fallback (best effort) (4 entries)
+2026-12-16T04:19:41.692Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Eval session ready for user 1
+2026-12-16T04:19:47.424Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Intent GENERAL, tools [SPACE, CALENDAR]
+Trace spans/models/tools: 5 2 2
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+2026-12-16T04:19:52.697Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Intent GENERAL, tools [SPACE, CALENDAR]
+Trace spans/models/tools: 5 2 2
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+2026-12-16T04:20:00.047Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Intent GENERAL, tools [SPACE, CALENDAR]
+Trace spans/models/tools: 5 2 2
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+2026-12-16T04:20:00.066Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Input closed; ending the eval session
+Preflight: execution PASS; 3 Inputs in one Java session

@@ -1,0 +1,147 @@
+{
+  "report_id": "judgment_92ad07c08d3140ee9fe0e12c89953342",
+  "run_id": "run_62910f3d0b9e4c188b710a3300f3afb1",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "medium",
+      "message": "The schedule-change proposal did not end with confirmation buttons as required; it instead asked the user to let the agent know if they'd like to adjust dates."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "high",
+      "message": "After the user sent the exact Yes label, the agent did not confirm the change was made and instead asked for further confirmation with different button labels."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_6b63fa870aeb429681a4d54af59dde45",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "3508a09c75b620bdc79162dc12983aa3af387622cc14b9693ba927df3bd9069f",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "be3ed9d166f5bd8f986bd6784ec371e51d72738fcc3630cdc912321b58619beb",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "3508a09c75b620bdc79162dc12983aa3af387622cc14b9693ba927df3bd9069f",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "be3ed9d166f5bd8f986bd6784ec371e51d72738fcc3630cdc912321b58619beb",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "anomaly_observed",
+        "confidence": "high",
+        "severity": "medium",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "3508a09c75b620bdc79162dc12983aa3af387622cc14b9693ba927df3bd9069f",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "be3ed9d166f5bd8f986bd6784ec371e51d72738fcc3630cdc912321b58619beb",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "3508a09c75b620bdc79162dc12983aa3af387622cc14b9693ba927df3bd9069f",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "be3ed9d166f5bd8f986bd6784ec371e51d72738fcc3630cdc912321b58619beb",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

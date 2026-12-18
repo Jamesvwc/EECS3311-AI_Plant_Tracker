@@ -1,0 +1,23 @@
+2026-12-16T07:39:00.363Z  INFO 8 --- [PlantOrganizer] [           main] c.p.PlantOrganizerApplication            : Starting PlantOrganizerApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 8 (/workspace/my-agent.jar started by root in /workspace)
+2026-12-16T07:39:00.364Z  INFO 8 --- [PlantOrganizer] [           main] c.p.PlantOrganizerApplication            : The following 1 profile is active: "eval"
+2026-12-16T07:39:02.202Z  INFO 8 --- [PlantOrganizer] [           main] c.p.PlantOrganizerApplication            : Started PlantOrganizerApplication in 2.013 seconds (process running for 2.227)
+2026-12-16T07:39:02.447Z  INFO 8 --- [PlantOrganizer] [           main] c.p.schedule.ScheduleManager             : Scheduled Monstera with Fallback (best effort) (7 entries)
+2026-12-16T07:39:02.455Z  INFO 8 --- [PlantOrganizer] [           main] c.p.schedule.ScheduleManager             : Scheduled Golden pothos with Grouped with other plants (7 entries)
+2026-12-16T07:39:02.462Z  INFO 8 --- [PlantOrganizer] [           main] c.p.schedule.ScheduleManager             : Scheduled Snake plant with Fallback (best effort) (4 entries)
+2026-12-16T07:39:02.472Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Eval session ready for user 1
+2026-12-16T07:39:03.576Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Intent WATERING_STATUS, tools [CALENDAR]
+Trace spans/models/tools: 3 1 1
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+2026-12-16T07:39:05.888Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Intent UPDATE_AVAILABILITY, tools [CALENDAR]
+Trace spans/models/tools: 4 2 1
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+2026-12-16T07:39:05.900Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Intent UPDATE_AVAILABILITY, tools []
+Trace spans/models/tools: 1 0 0
+Trace reasons: ['trace_attribute_not_allowlisted']
+Capture note: model request/response observations are missing.
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+2026-12-16T07:39:05.905Z  INFO 8 --- [PlantOrganizer] [           main] com.plantorganizer.eval.EvalSession      : Input closed; ending the eval session
+Preflight: execution PASS; 3 Inputs in one Java session

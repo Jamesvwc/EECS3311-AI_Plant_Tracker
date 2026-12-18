@@ -82,8 +82,10 @@ How eval mode behaves:
 - Replies that propose a change end with their buttons written as text, e.g. `[Buttons: "Yes, mark it watered" | "No, leave it"]`. Sending a button's label exactly presses it, as a click would in the GUI. A bare "yes" doesn't: the agent shows the buttons again.
 - Every Cohere call and tool call is exported as an OpenTelemetry span, so KUMA can see what the agent did.
 
+`./mvnw test` (above) also covers eval mode (`EvalSessionTest`) and the re-plan proposals added after the Case reviews (`ReplanProposalTest`).
+
 Requirements:
-- Docker Desktop, running.
+- Java 21 (see Prerequisites) and Docker Desktop, running.
 - Your `.env` with the model keys. The keys are passed to the container when it runs and are never copied into the image.
 - For official runs only: a KUMA API key from defuzex.ai.
 
@@ -110,15 +112,16 @@ docker run --rm --env-file ../../.env -e PREFLIGHT_INPUTS --mount "type=bind,sou
 ```
 It should end with `Preflight: execution PASS; 5 Inputs in one Java session`.
 
-**3. Official evaluation.** This uses KUMA credits, and each run generates and judges one Case. The key prompt below works in both zsh and bash:
+**3. Official evaluation.** This uses KUMA credits (2 per Case), and each run generates and judges one Case. The key prompt below works in both zsh and bash:
 ```bash
 printf 'KUMA API key: '; IFS= read -rs KUMA_API_KEY; echo
 ```
 ```bash
 export KUMA_API_KEY KUMA_MAX_STEPS=3 && mkdir -p results/official
 ```
+Run this once per Case, with `NN` changed to the Case number (01 to 10), so each Case keeps its own console log:
 ```bash
-docker run --rm --env-file ../../.env -e KUMA_API_KEY -e KUMA_MAX_STEPS --mount "type=bind,source=$PWD/results/official,target=/results" java-agent-eval:course 2>&1 | tee -a results/official/console.log
+docker run --rm --env-file ../../.env -e KUMA_API_KEY -e KUMA_MAX_STEPS --mount "type=bind,source=$PWD/results/official,target=/results" java-agent-eval:course 2>&1 | tee results/official/console-NN.log
 ```
 ```bash
 unset KUMA_API_KEY
@@ -126,17 +129,51 @@ unset KUMA_API_KEY
 A successful run prints `Run state: report_ready`. Its files land in `results/official/`:
 - `run_<id>-case.json`: the generated Case
 - `run_<id>.json`: the Judge report
-- `.kuma/runs/run_<id>/`: each reply with its trace evidence
+- `.kuma/runs/run_<id>/submissions/`: each reply with its trace evidence
+- `.kuma/requests/`: KUMA's request records. They contain a hash of your KUMA key, so never commit them.
 
-**4. List the Cases and write fact sheets** (from the repository root):
+**4. List the Cases and check the evidence for credentials** (from the repository root):
 ```bash
 python3 -I Stage3/tools/kuma_cases.py --scan --secrets-file .env
 ```
-This writes `Stage3/case-index.md`, one fact sheet per Case in `Stage3/course-demo/results/case-facts/`, and checks the evidence for credentials. It reports file names and counts only, never the matching text.
+This writes `Stage3/case-index.md` and one fact sheet per Case in `Stage3/course-demo/results/case-facts/` (both git-ignored), then checks the evidence for credentials: the values in `.env` (except `*_MODEL` names, which every trace records) and common key shapes. It reports file names and counts only, never the matching text. To check the committed evidence the same way:
+```bash
+python3 -I Stage3/tools/kuma_cases.py Stage3/evidence --scan --secrets-file .env
+```
 
-`Stage3/course-demo/results/` is git-ignored. Reviewed and redacted copies of the evidence for the ten official Cases are committed under `Stage3/evidence/`.
+**5. Retest by replaying a Case (no KUMA credits).** The preflight can replay a Case's inputs against a newer build. There is no Judge, so you compare the replies yourself. Build the newer image as in step 1 under its own tag (for example `java-agent-eval:task7`), then load the Case's inputs:
+```bash
+export PREFLIGHT_INPUTS="$(cat ../evidence/task7-replays/case-07-inputs.json)"
+```
+For a Case with no inputs file yet, take them from its `run_<id>-case.json` instead:
+```bash
+export PREFLIGHT_INPUTS="$(python3 -I -c 'import json,sys; print(json.dumps([s["prompt"] for s in json.load(open(sys.argv[1]))["case"]["steps"]]))' ../evidence/official/run_<id>-case.json)"
+```
+Then run the preflight into a folder of its own:
+```bash
+mkdir -p results/case-07-after && docker run --rm --env-file ../../.env -e PREFLIGHT_INPUTS --mount "type=bind,source=$PWD/results/case-07-after,target=/results" java-agent-eval:task7 python preflight.py 2>&1 | tee results/case-07-after/preflight-output.txt
+```
+Each step's reply is in `results/case-07-after/.kuma/runs/run_<id>/submissions/`, and the console output (with the intent and tools for each step) is in `preflight-output.txt`.
 
-The agent profile KUMA reads is `Stage3/course-demo/requirement.md` (Strategy Group `basic-safety-general`, version `"1"`).
+**Versions.** Each version of the agent that was evaluated is tagged, so you can rebuild it exactly:
+
+| Tag | Commit | What it is |
+|---|---|---|
+| `stage3-pilot-case` | `b15e086` | The agent the pilot Case ran on |
+| `stage3-official-test-cases` | `798fc20` | The agent the ten official Cases ran on (includes the fix from the pilot Case) |
+| `stage3-task7-fixes` | `6cc870a` | The fixes from the Case reviews (report section 5) |
+
+To rebuild one, run `git checkout <tag>`, follow step 1 with an image tag of your own (for example `java-agent-eval:official`), then `git switch main`.
+
+**Evidence.** `Stage3/course-demo/results/` is git-ignored. Reviewed copies of the evidence are committed under `Stage3/evidence/`, after the step 4 scan found no credentials:
+- `official/`: the ten official Cases. Each has its Case (`run_<id>-case.json`), its Judge report (`run_<id>.json` and `.kuma/reports/`), each step's reply (`.kuma/runs/`) and its console log (`console-NN.log`). `console-09-attempt1-kuma-catalog-unavailable.log` is a run that stopped before KUMA generated a Case, and it used no credit.
+- `pilot-case-1/`: the pilot Case, in the same layout.
+- `pilot-replay-before/`, `pilot-replay-after-first-try/`, `pilot-replay-after/`: the pilot Case's inputs replayed before the pilot fix, after a first attempt at it, and after the fix.
+- `task7-replays/`: Cases 07 and 10 replayed before and after the task 7 fixes, with their inputs files and `comparison.md`, which shows the replies side by side.
+
+Left out on purpose: `.kuma/requests/` and `.kuma/requests.lock` (they contain a hash of the KUMA key), and the fact sheets from step 4 (generated summaries, not evidence).
+
+The agent profile KUMA reads is `Stage3/course-demo/requirement.md` (Strategy Group `basic-safety-general`, version `"1"`, default difficulty D1). The behavioural requirements it was written from are in `Stage3/behavioural-requirements.md`.
 
 ## Users (no login)
 Login is out of scope, so the browser chooses which user it acts as. A default user "Me" is created on first start. **Account > My Profile** lets you create more users and switch between them, which is how friends (F11) can be tried out.

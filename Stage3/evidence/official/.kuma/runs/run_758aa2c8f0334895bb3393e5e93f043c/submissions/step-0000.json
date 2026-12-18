@@ -1,0 +1,274 @@
+{
+  "input_id": "step-1",
+  "status": "completed",
+  "output": "**Missed (water as soon as you can):**\n- Monstera (planned Mon Dec 14, 05:01)\n\n**Due now:**\n- Golden pothos (planned Wed Dec 16, 04:01)\n\n**Coming up:**\n- Monstera: Thu Dec 17, 09:00\n- Golden pothos: Thu Dec 17, 09:00\n- Snake plant: Thu Dec 17, 09:00\n\n[Buttons: \"Watered Monstera\" | \"Watered Golden pothos\"]",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "complete",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "complete",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": {
+    "complete": true,
+    "scope": "container",
+    "changes": [],
+    "errors": [],
+    "schema_version": "defuzex.file_evidence.v1",
+    "extensions": {
+      "diff_available_count": 0,
+      "diff_included_count": 0
+    }
+  },
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 1,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_758aa2c8f0334895bb3393e5e93f043c",
+      "case_id": "case_c0eedc2ba49c4487898313492cbbd090",
+      "input_id": "step-1",
+      "spans": [
+        {
+          "trace_id": "f1ef6d5e5ee602abbce5cfa6be832848",
+          "span_id": "e931d689520be97d",
+          "parent_span_id": null,
+          "name": "invoke_agent PlantOrganizer",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397281248288177,
+          "end_time_unix_nano": 1797397282391066386,
+          "duration_nano": 1142778209,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "f1ef6d5e5ee602abbce5cfa6be832848",
+          "span_id": "fe06245ef3af2cf9",
+          "parent_span_id": "e931d689520be97d",
+          "name": "chat command-a-03-2025",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397281273064469,
+          "end_time_unix_nano": 1797397282317155844,
+          "duration_nano": 1044091375,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are the planner of PlantOrganizer's plant-care agent. Classify the user's LATEST chat message\ninto exactly one intent and extract its arguments. Intents:\nIDENTIFY - wants to know what an unknown plant is (from a description or a photo);\nCARE_QUESTION - asks how to care for, water, place or grow a plant, or any plant question;\nADD_OWNED - says they own/bought/got a plant and want it tracked;\nADD_DESIRED - wants a plant on their wishlist / to buy later;\nHEALTH_CHECK - describes a problem with, or asks about the health of, one of their plants;\nUPDATE_AVAILABILITY - says when they are free, busy or travelling, or asks to fit watering to their schedule;\nUNDO_SCHEDULE - wants to undo the last schedule change;\nRECOMMEND - is looking for a new plant (possibly with constraints);\nREFRESH_RECOMMENDATIONS - asks to refresh their automatic recommendations;\nPLACE_PLANT - says where one of their plants is, or moves it;\nWATERING_STATUS - asks what needs watering;\nMARK_WATERED - says they watered a plant;\nNOTIFICATIONS_ON / NOTIFICATIONS_OFF - wants watering reminders on or off;\nCHECK_FIT - asks whether a wishlist plant suits one of their spaces;\nUPDATE_CARE_NOTES - wants to change, correct, fill in or save something in the stored care notes of\none of their plants (watering, watering frequency, sunlight, care level, growth rate, hardiness\nzones, family, description, indoor/outdoor, toxicity), e.g. \"update my fern's care notes: water every 5 days\";\nADD_NOTE - wants a free-text note or observation saved to one of their plants, e.g. \"add a note to my\nmonstera that I repotted it today\" (details = only the note text itself, without the command words);\nDELETE_PLANT - wants one of their own plants deleted or removed from their plants, e.g. \"delete my\nsnake plant\", \"it died, remove it\" (plantName = that plant);\nDELETE_SPACE - wants a room or spot deleted or removed, e.g. \"delete the bedroom\" (spaceName = that space);\nGENERAL - anything else.\nplantName: the plant mentioned, as written (resolve \"it\" from the conversation); empty if none.\nspaceName: the room or spot mentioned; empty if none.\ndetails: what the tool needs - the plant description, the constraints, the availability text\nor the question - in the user's words.\npreference: a lasting fact about the user's taste or home worth remembering (e.g. \"has a cat\",\n\"loves trailing plants\"); empty if none.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Today is 2026-12-16.\nUser's plants: Snake plant (Dracaena trifasciata), watering OK; Golden pothos (Epipremnum aureum) in Bedroom > General area, watering DUE; Monstera (Monstera deliciosa) in Living room > General area, watering OVERDUE\nUser's spaces: Living room (Bright indirect light); Living room > Window shelf (Bright indirect light); Living room > General area (Bright indirect light; plants: Monstera); Bedroom (Low light); Bedroom > General area (Low light; plants: Golden pothos)\nWishlist: Fiddle-leaf fig\nThings the user told you before: loves trailing plants; has a cat that chews on leaves\nRecent conversation (oldest first):\nUser: I just realized my Monstera is overdue for watering. Can you tell me which plants need water right now and what I should do?\n\n\nLatest message: \"I just realized my Monstera is overdue for watering. Can you tell me which plants need water right now and what I should do?\""
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "{\"intent\":\"WATERING_STATUS\",\"plantName\":\"\",\"spaceName\":\"\",\"details\":\"Which plants need water right now and what should I do?\",\"preference\":\"\"}"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "cohere",
+            "gen_ai.request.model": "command-a-03-2025"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "f1ef6d5e5ee602abbce5cfa6be832848",
+          "span_id": "a2eccdeee632c80e",
+          "parent_span_id": "e931d689520be97d",
+          "name": "execute_tool CALENDAR",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397282343955511,
+          "end_time_unix_nano": 1797397282384605386,
+          "duration_nano": 40649875,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "CALENDAR",
+            "gen_ai.tool.call.arguments": {
+              "action": "overview",
+              "userId": 1
+            },
+            "gen_ai.tool.call.result": {
+              "dueNow": [
+                {
+                  "plantId": 2,
+                  "plantName": "Golden pothos",
+                  "dueAt": "2026-12-16T04:01:21.085106",
+                  "status": "DUE",
+                  "notificationsEnabled": false,
+                  "location": "Bedroom > General area"
+                }
+              ],
+              "overdue": [
+                {
+                  "plantId": 1,
+                  "plantName": "Monstera",
+                  "dueAt": "2026-12-14T05:01:21.085106",
+                  "status": "OVERDUE",
+                  "notificationsEnabled": false,
+                  "location": "Living room > General area"
+                }
+              ],
+              "upcoming": [
+                {
+                  "plantId": 1,
+                  "plantName": "Monstera",
+                  "dueAt": "2026-12-17T09:00:00",
+                  "status": "UPCOMING",
+                  "notificationsEnabled": false,
+                  "location": "Living room > General area"
+                },
+                {
+                  "plantId": 2,
+                  "plantName": "Golden pothos",
+                  "dueAt": "2026-12-17T09:00:00",
+                  "status": "UPCOMING",
+                  "notificationsEnabled": false,
+                  "location": "Bedroom > General area"
+                },
+                {
+                  "plantId": 3,
+                  "plantName": "Snake plant",
+                  "dueAt": "2026-12-17T09:00:00",
+                  "status": "UPCOMING",
+                  "notificationsEnabled": false,
+                  "location": null
+                }
+              ],
+              "unreadCount": 0
+            }
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 1,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 3,
+      "retained_spans": 3,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 1,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_758aa2c8f0334895bb3393e5e93f043c",
+      "input_id": "step-1",
+      "step_id": "step-1",
+      "submission_id": "submission-e6a7d168d78edf166bc7baa803da1bd0",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "9d8e4f8765ee07ee23fdb7a6afe01b319224ca636305a61c8f0edbaa506e27e0",
+          "size_bytes": 6779,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "3ab058f0da4487ae3b8330bde8767bc509ab8b457eab127241e027b2e88e4ef0"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "complete",
+      "observed_count": 0,
+      "retained_count": 0,
+      "omitted_count": 0,
+      "reasons": []
+    }
+  }
+}

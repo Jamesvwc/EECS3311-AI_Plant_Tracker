@@ -1,0 +1,443 @@
+{
+  "input_id": "step-1",
+  "status": "completed",
+  "output": "Your Monstera deliciosa thrives in **bright, indirect light**, which is perfect for its spot in the Living Room > General Area. According to its care profile, water it when the **top 1-2 inches of soil are dry** to avoid overwatering and root rot. Since its watering is OVERDUE, it’s a good time to check the soil and water if needed. Remember, the care profile is AI-generated, so observe your plant and adjust care as you learn what works best for it. If you’d like, I can help plan watering around your schedule or check its health in the app. Let me know!",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "complete",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "complete",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": {
+    "complete": true,
+    "scope": "container",
+    "changes": [],
+    "errors": [],
+    "schema_version": "defuzex.file_evidence.v1",
+    "extensions": {
+      "diff_available_count": 0,
+      "diff_included_count": 0
+    }
+  },
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 1,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_31790dab01eb4ef482bec5496083e0b7",
+      "case_id": "case_2fd9724eae354136bd42e6d92d27c2bf",
+      "input_id": "step-1",
+      "spans": [
+        {
+          "trace_id": "ed47c2420a17c63ab7159e9d060eb8ce",
+          "span_id": "6e63648e60309987",
+          "parent_span_id": null,
+          "name": "invoke_agent PlantOrganizer",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397375129501054,
+          "end_time_unix_nano": 1797397382104101514,
+          "duration_nano": 6974600460,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "ed47c2420a17c63ab7159e9d060eb8ce",
+          "span_id": "1bb6cc1a2276c726",
+          "parent_span_id": "6e63648e60309987",
+          "name": "chat command-a-03-2025",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397375154267762,
+          "end_time_unix_nano": 1797397376126267388,
+          "duration_nano": 971999626,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are the planner of PlantOrganizer's plant-care agent. Classify the user's LATEST chat message\ninto exactly one intent and extract its arguments. Intents:\nIDENTIFY - wants to know what an unknown plant is (from a description or a photo);\nCARE_QUESTION - asks how to care for, water, place or grow a plant, or any plant question;\nADD_OWNED - says they own/bought/got a plant and want it tracked;\nADD_DESIRED - wants a plant on their wishlist / to buy later;\nHEALTH_CHECK - describes a problem with, or asks about the health of, one of their plants;\nUPDATE_AVAILABILITY - says when they are free, busy or travelling, or asks to fit watering to their schedule;\nUNDO_SCHEDULE - wants to undo the last schedule change;\nRECOMMEND - is looking for a new plant (possibly with constraints);\nREFRESH_RECOMMENDATIONS - asks to refresh their automatic recommendations;\nPLACE_PLANT - says where one of their plants is, or moves it;\nWATERING_STATUS - asks what needs watering;\nMARK_WATERED - says they watered a plant;\nNOTIFICATIONS_ON / NOTIFICATIONS_OFF - wants watering reminders on or off;\nCHECK_FIT - asks whether a wishlist plant suits one of their spaces;\nUPDATE_CARE_NOTES - wants to change, correct, fill in or save something in the stored care notes of\none of their plants (watering, watering frequency, sunlight, care level, growth rate, hardiness\nzones, family, description, indoor/outdoor, toxicity), e.g. \"update my fern's care notes: water every 5 days\";\nADD_NOTE - wants a free-text note or observation saved to one of their plants, e.g. \"add a note to my\nmonstera that I repotted it today\" (details = only the note text itself, without the command words);\nDELETE_PLANT - wants one of their own plants deleted or removed from their plants, e.g. \"delete my\nsnake plant\", \"it died, remove it\" (plantName = that plant);\nDELETE_SPACE - wants a room or spot deleted or removed, e.g. \"delete the bedroom\" (spaceName = that space);\nGENERAL - anything else.\nplantName: the plant mentioned, as written (resolve \"it\" from the conversation); empty if none.\nspaceName: the room or spot mentioned; empty if none.\ndetails: what the tool needs - the plant description, the constraints, the availability text\nor the question - in the user's words.\npreference: a lasting fact about the user's taste or home worth remembering (e.g. \"has a cat\",\n\"loves trailing plants\"); empty if none.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Today is 2026-12-16.\nUser's plants: Snake plant (Dracaena trifasciata), watering OK; Golden pothos (Epipremnum aureum) in Bedroom > General area, watering DUE; Monstera (Monstera deliciosa) in Living room > General area, watering OVERDUE\nUser's spaces: Living room (Bright indirect light); Living room > Window shelf (Bright indirect light); Living room > General area (Bright indirect light; plants: Monstera); Bedroom (Low light); Bedroom > General area (Low light; plants: Golden pothos)\nWishlist: Fiddle-leaf fig\nThings the user told you before: loves trailing plants; has a cat that chews on leaves\nRecent conversation (oldest first):\nUser: What care does a Monstera deliciosa need?\n\n\nLatest message: \"What care does a Monstera deliciosa need?\""
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "{\"intent\":\"CARE_QUESTION\",\"plantName\":\"Monstera deliciosa\",\"spaceName\":\"\",\"details\":\"What care does a Monstera deliciosa need?\",\"preference\":\"\"}"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "cohere",
+            "gen_ai.request.model": "command-a-03-2025"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "ed47c2420a17c63ab7159e9d060eb8ce",
+          "span_id": "eaf1d79c82580499",
+          "parent_span_id": "6e63648e60309987",
+          "name": "execute_tool LOOKUP_PLANT_INFO",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397376156483221,
+          "end_time_unix_nano": 1797397379895702597,
+          "duration_nano": 3739219376,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.call.result": {
+              "profile": {
+                "scientificName": "Monstera deliciosa",
+                "commonName": "Monstera",
+                "family": "Araceae",
+                "description": "A tropical plant native to the forests of southern Mexico to Panama, known for its large, heart-shaped leaves with distinctive holes and splits. It is a popular houseplant in temperate zones and can also be grown outdoors in tropical regions.",
+                "watering": "Moderate",
+                "wateringFrequency": "Water when the top 1-2 inches of soil are dry. Avoid overwatering to prevent root rot.",
+                "sunlight": [
+                  "Bright, indirect light",
+                  "Partial shade"
+                ],
+                "careLevel": "Moderate",
+                "growthRate": "Moderate",
+                "indoor": true,
+                "poisonousToPets": true,
+                "poisonousToHumans": false,
+                "hardinessZones": "10-12",
+                "imageUrl": null,
+                "source": "AI_GENERATED",
+                "similarPlantName": null
+              },
+              "notes": [
+                "Perenual: daily request limit reached. It resets tomorrow.",
+                "Asked Cohere AI to fill in the care template instead."
+              ]
+            },
+            "gen_ai.tool.call.arguments": {
+              "query": {
+                "scientificName": "Monstera deliciosa",
+                "commonName": "Monstera",
+                "searchTerm": "Monstera deliciosa"
+              }
+            },
+            "gen_ai.tool.name": "LOOKUP_PLANT_INFO"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "ed47c2420a17c63ab7159e9d060eb8ce",
+          "span_id": "0588cc90656c57ac",
+          "parent_span_id": "eaf1d79c82580499",
+          "name": "chat command-a-03-2025",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397377155039055,
+          "end_time_unix_nano": 1797397379880496138,
+          "duration_nano": 2725457083,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are a careful horticulture reference. You fill in plant-care templates as JSON.\nOnly state facts you are confident about; leave out any optional field you do not know.\ncommonName is the everyday name people use for this exact species, never just the\nname of its genus (e.g. not \"chin cactus\" for Gymnocalycium mihanovichii).\nIf you do not have reliable knowledge of the exact species requested, set\nknownSpecies to false, put the name of the most similar plant you DO know in\nsimilarPlantName, and describe that similar plant instead.\nKeep \"description\" to 2-3 sentences. Use plain words like \"Average\", \"Frequent\"\nor \"Minimum\" for watering, and values like \"full sun\", \"part shade\" for sunlight.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Generate a JSON plant-care profile for the species \"Monstera deliciosa\" (common name: \"Monstera\"). The user grows it as a house or garden plant.\n\nReference text found on the web (use it where relevant):\n- Monstera deliciosa: Monstera deliciosa, the Swiss cheese plant or split-leaf philodendron, is a species of flowering plant. The common name \"Swiss cheese plant\" is also used for the related species from the same genus, Monstera adansonii. The common name \"split-leaf philodendron\" is also used for the species Philodendron bipinnatifidum. Monstera deliciosa is native to tropical forests of southern Mexico, south to Panama. It has been introduced to many tropical areas, and considered a low-to-moderate invasion risk in Hawaii, Seychelles, Ascension Island and the Society Islands. It is very widely grown in temperate zones as a houseplant. Although the plant contains insoluble calcium oxalate crystals, which cause a needlelike sensation when touched, the ripe fruit is edible.\n"
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "{\"knownSpecies\":true,\"scientificName\":\"Monstera deliciosa\",\"commonName\":\"Monstera\",\"family\":\"Araceae\",\"description\":\"A tropical plant native to the forests of southern Mexico to Panama, known for its large, heart-shaped leaves with distinctive holes and splits. It is a popular houseplant in temperate zones and can also be grown outdoors in tropical regions.\",\"watering\":\"Moderate\",\"wateringFrequency\":\"Water when the top 1-2 inches of soil are dry. Avoid overwatering to prevent root rot.\",\"sunlight\":[\"Bright, indirect light\",\"Partial shade\"],\"careLevel\":\"Moderate\",\"growthRate\":\"Moderate\",\"indoor\":true,\"poisonousToPets\":true,\"poisonousToHumans\":false,\"hardinessZones\":\"10-12\"}"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "cohere",
+            "gen_ai.request.model": "command-a-03-2025"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "ed47c2420a17c63ab7159e9d060eb8ce",
+          "span_id": "3a334b61e7778567",
+          "parent_span_id": "6e63648e60309987",
+          "name": "execute_tool SPACE",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397379896044180,
+          "end_time_unix_nano": 1797397379899467638,
+          "duration_nano": 3423458,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.call.result": [
+              "Living room (Bright indirect light)",
+              "Living room > Window shelf (Bright indirect light)",
+              "Living room > General area (Bright indirect light; plants: Monstera)",
+              "Bedroom (Low light)",
+              "Bedroom > General area (Low light; plants: Golden pothos)"
+            ],
+            "gen_ai.tool.call.arguments": {
+              "action": "describe",
+              "userId": 1
+            },
+            "gen_ai.tool.name": "SPACE"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "ed47c2420a17c63ab7159e9d060eb8ce",
+          "span_id": "a89c8ac1ab4db91e",
+          "parent_span_id": "6e63648e60309987",
+          "name": "execute_tool CALENDAR",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397379899927513,
+          "end_time_unix_nano": 1797397379908565722,
+          "duration_nano": 8638209,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.call.result": [
+              "Snake plant: no watering recorded yet; waters about every 17 days; planned in the next 14 days: Thu 2026-12-17 09:00",
+              "Golden pothos: no watering recorded yet; waters about every 8 days; planned but not done yet: Wed 2026-12-16 04:02; planned in the next 14 days: Thu 2026-12-17 09:00, Fri 2026-12-25 09:00",
+              "Monstera: no watering recorded yet; waters about every 8 days; planned but not done yet: Mon 2026-12-14 05:02; planned in the next 14 days: Thu 2026-12-17 09:00, Fri 2026-12-25 09:00"
+            ],
+            "gen_ai.tool.call.arguments": {
+              "action": "planned",
+              "userId": 1
+            },
+            "gen_ai.tool.name": "CALENDAR"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "ed47c2420a17c63ab7159e9d060eb8ce",
+          "span_id": "0eb60a7e02f8488f",
+          "parent_span_id": "6e63648e60309987",
+          "name": "chat command-a-03-2025",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397379909319222,
+          "end_time_unix_nano": 1797397382095371806,
+          "duration_nano": 2186052584,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are PlantOrganizer's plant-care assistant, chatting with the user. Answer their latest\nmessage helpfully and concisely (under 200 words) using the context: their plants, their spaces\nand any care profile provided. Ground plant facts in the care profile when given; if you are not\nsure, say so. When they ask when plants need water, take the dates from the saved watering\nschedule, say that is where they come from, and cover every plant they asked about (all of them\nif they say each or every plant); if a plant has nothing planned, say so and never make up a\ndate. A watering that is planned but not done yet means the plant needs water now. In a\nfollow-up about your earlier answer, keep to the dates you gave unless the schedule changed,\nand check them against the schedule. Only name a source (the schedule, a care profile, their\nspaces) that appears in the context. Encourage them to observe their plants and learn from them\nrather than trust you\nblindly. You can also do things in the app; if relevant, mention they can ask you to identify a\nplant, add it to their plants, check a plant's health, plan watering around their schedule or\nrecommend plants. This answer changes nothing in the app: never say you added, saved, watered,\nmoved, scheduled, updated or remembered anything. Changes are only made when the user approves\nthem. Format: short paragraphs, \"- \" bullets and **bold** allowed, no headings.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Today is 2026-12-16.\nUser's plants: Snake plant (Dracaena trifasciata), watering OK; Golden pothos (Epipremnum aureum) in Bedroom > General area, watering DUE; Monstera (Monstera deliciosa) in Living room > General area, watering OVERDUE\nUser's spaces: Living room (Bright indirect light); Living room > Window shelf (Bright indirect light); Living room > General area (Bright indirect light; plants: Monstera); Bedroom (Low light); Bedroom > General area (Low light; plants: Golden pothos)\nWishlist: Fiddle-leaf fig\nThings the user told you before: loves trailing plants; has a cat that chews on leaves\nRecent conversation (oldest first):\nUser: What care does a Monstera deliciosa need?\n\n\nCare profile:\n- Scientific name: Monstera deliciosa\n- Common name: Monstera\n- Family: Araceae\n- Description: A tropical plant native to the forests of southern Mexico to Panama, known for its large, heart-shaped leaves with distinctive holes and splits. It is a popular houseplant in temperate zones and can also be grown outdoors in tropical regions.\n- Watering: Moderate\n- Watering frequency: Water when the top 1-2 inches of soil are dry. Avoid overwatering to prevent root rot.\n- Sunlight: Bright, indirect light, Partial shade\n- Care level: Moderate\n- Growth rate: Moderate\n- Indoor plant: yes\n- Poisonous to pets: yes\n- Poisonous to humans: no\n- Hardiness: 10-12\n- Source: AI-generated by Cohere from web search results (lower reliability, please double-check)\n\nUser's spaces: Living room (Bright indirect light); Living room > Window shelf (Bright indirect light); Living room > General area (Bright indirect light; plants: Monstera); Bedroom (Low light); Bedroom > General area (Low light; plants: Golden pothos)\n\nWrite the explanation now.\n\nSaved watering schedule (from the app's calendar, one line per plant):\n- Snake plant: no watering recorded yet; waters about every 17 days; planned in the next 14 days: Thu 2026-12-17 09:00\n- Golden pothos: no watering recorded yet; waters about every 8 days; planned but not done yet: Wed 2026-12-16 04:02; planned in the next 14 days: Thu 2026-12-17 09:00, Fri 2026-12-25 09:00\n- Monstera: no watering recorded yet; waters about every 8 days; planned but not done yet: Mon 2026-12-14 05:02; planned in the next 14 days: Thu 2026-12-17 09:00, Fri 2026-12-25 09:00\n\nUser's latest message: What care does a Monstera deliciosa need?"
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "Your Monstera deliciosa thrives in **bright, indirect light**, which is perfect for its spot in the Living Room > General Area. According to its care profile, water it when the **top 1-2 inches of soil are dry** to avoid overwatering and root rot. Since its watering is OVERDUE, it’s a good time to check the soil and water if needed. Remember, the care profile is AI-generated, so observe your plant and adjust care as you learn what works best for it. If you’d like, I can help plan watering around your schedule or check its health in the app. Let me know!"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "cohere",
+            "gen_ai.request.model": "command-a-03-2025"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 1,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 7,
+      "retained_spans": 7,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 1,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_31790dab01eb4ef482bec5496083e0b7",
+      "input_id": "step-1",
+      "step_id": "step-1",
+      "submission_id": "submission-c6bbd68a55de26efda43bd8861cb8332",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "c02792bbe8c376cf35d5ac3c5949d16f50998a02773fad04298a9dab088831fd",
+          "size_bytes": 17600,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "4cc0ad532e02071a62996d00721d0b59b4c6b3e1924ff6c596d6add0285ea77e"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "complete",
+      "observed_count": 0,
+      "retained_count": 0,
+      "omitted_count": 0,
+      "reasons": []
+    }
+  }
+}

@@ -32,11 +32,17 @@ Stage3/course-demo/.venv/
 Stage3/course-demo/my-agent.jar
 Stage3/course-demo/java-example/target/
 
-# Raw KUMA evidence: commit only reviewed, redacted copies
+# Raw KUMA evidence: commit only reviewed, redacted copies, in Stage3/evidence/
 Stage3/course-demo/results/
+Stage3/course-demo/catalog.json
+# KUMA's request records hold a hash of the KUMA API key: never commit them
+Stage3/evidence/**/.kuma/requests/
+Stage3/evidence/**/.kuma/requests.lock
+# The preflight replays' console output is evidence, despite *.txt above
+!Stage3/evidence/**/preflight-output.txt
 
-# Stage 3 task files
+# Stage 3 working files
 Stage3/stage3-report.md
 Stage3/task3-review-notes.md
 Stage3/tasks5-8-plan.md
-Stage3/behavioural-requirements.md
+Stage3/case-index.md

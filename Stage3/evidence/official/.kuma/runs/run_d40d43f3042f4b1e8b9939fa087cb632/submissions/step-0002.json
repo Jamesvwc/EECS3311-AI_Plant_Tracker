@@ -1,0 +1,174 @@
+{
+  "input_id": "step-3",
+  "status": "completed",
+  "output": "Monstera was watered late. Check whether the leaves are drooping or the soil pulled away from the pot; a slow, thorough soak helps dry soil take water in again. Next watering: Fri Dec 25, 09:00.",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "complete",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "complete",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": {
+    "complete": true,
+    "scope": "container",
+    "changes": [],
+    "errors": [],
+    "schema_version": "defuzex.file_evidence.v1",
+    "extensions": {
+      "diff_available_count": 0,
+      "diff_included_count": 0
+    }
+  },
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 1,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_d40d43f3042f4b1e8b9939fa087cb632",
+      "case_id": "case_6a7ae77cddbe431c91f67b3b7a908fb8",
+      "input_id": "step-3",
+      "spans": [
+        {
+          "trace_id": "bd1876d3c4ede2da69a5934c4adb9d7f",
+          "span_id": "c33b8a2890aa5b76",
+          "parent_span_id": null,
+          "name": "invoke_agent PlantOrganizer",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397057935590838,
+          "end_time_unix_nano": 1797397057952302338,
+          "duration_nano": 16711500,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "bd1876d3c4ede2da69a5934c4adb9d7f",
+          "span_id": "fb74aa1c17703a89",
+          "parent_span_id": "c33b8a2890aa5b76",
+          "name": "execute_tool CALENDAR",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797397057937226963,
+          "end_time_unix_nano": 1797397057950542963,
+          "duration_nano": 13316000,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "CALENDAR",
+            "gen_ai.tool.call.arguments": {
+              "plantId": 1,
+              "action": "water",
+              "userId": 1
+            },
+            "gen_ai.tool.call.result": "Monstera was watered late. Check whether the leaves are drooping or the soil pulled away from the pot; a slow, thorough soak helps dry soil take water in again. Next watering: Fri Dec 25, 09:00."
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 1,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 2,
+      "retained_spans": 2,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 1,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_d40d43f3042f4b1e8b9939fa087cb632",
+      "input_id": "step-3",
+      "step_id": "step-3",
+      "submission_id": "submission-2c060d132c50fbc2b2f24c8741fdf41c",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "157efb0d8cd8c51385cfb6ca46f0db33223236be506359b049d5f641e345dd1b",
+          "size_bytes": 1779,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "b5b481dd17aceab1ee8e0f316d51c7f3719152520f43633cab9c31ed3d1a9d2e"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "complete",
+      "observed_count": 0,
+      "retained_count": 0,
+      "omitted_count": 0,
+      "reasons": []
+    }
+  }
+}

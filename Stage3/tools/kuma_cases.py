@@ -315,14 +315,22 @@ PATTERNS = {
 
 
 def secret_values(paths):
-    """Values to look for, from NAME=value lines or bare lines. Never printed."""
+    """Values to look for, from NAME=value lines or bare lines. Never printed.
+
+    Settings named *_MODEL (such as COHERE_MODEL) are skipped: a model name is
+    not a secret, and every model span records it, so it would flag every file.
+    """
     values = set()
     for path in paths:
         for line in Path(path).read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            value = line.split("=", 1)[1] if "=" in line else line
+            name, value = line.split("=", 1) if "=" in line else ("", line)
+            name = name.removeprefix("export").strip()
+            if name.endswith("_MODEL"):
+                print(f"Secret scan: not checking {name} (a model name, not a secret).")
+                continue
             value = value.strip().strip("\"'")
             if len(value) >= 8:
                 values.add(value)

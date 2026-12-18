@@ -1,0 +1,317 @@
+{
+  "input_id": "step-1",
+  "status": "completed",
+  "output": "**Forecast target:** Watering needs for your plants.  \n**Horizon:** Next 7 days (2026-12-16 to 2026-12-22).  \n**As-of cutoff date:** 2026-12-16.  \n\nBased on your saved watering schedule:  \n- **Golden pothos**: Needs water now (planned for today, 2026-12-16 03:21) and again on 2026-12-17.  \n- **Monstera**: Needs water now (overdue since 2026-12-14 04:21) and again on 2026-12-17.  \n- **Snake plant**: Scheduled for watering on 2026-12-17.  \n\nRemember to observe your plants and adjust based on their condition, as these dates come from your saved schedule. Let me know if you'd like help planning watering around your schedule or checking a plant's health!",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": null,
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 1,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_47d1a07c990e441babe2f8a1e9b092c6",
+      "case_id": "java-course-preflight",
+      "input_id": "step-1",
+      "spans": [
+        {
+          "trace_id": "cba34f45d478f77b27b22c6c14219e22",
+          "span_id": "dfb2005696be3b5f",
+          "parent_span_id": null,
+          "name": "invoke_agent PlantOrganizer",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797394884897960338,
+          "end_time_unix_nano": 1797394889223293590,
+          "duration_nano": 4325333252,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "cba34f45d478f77b27b22c6c14219e22",
+          "span_id": "41222cedc606c513",
+          "parent_span_id": "dfb2005696be3b5f",
+          "name": "chat command-a-03-2025",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797394884923320671,
+          "end_time_unix_nano": 1797394886156724672,
+          "duration_nano": 1233404001,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are the planner of PlantOrganizer's plant-care agent. Classify the user's LATEST chat message\ninto exactly one intent and extract its arguments. Intents:\nIDENTIFY - wants to know what an unknown plant is (from a description or a photo);\nCARE_QUESTION - asks how to care for, water, place or grow a plant, or any plant question;\nADD_OWNED - says they own/bought/got a plant and want it tracked;\nADD_DESIRED - wants a plant on their wishlist / to buy later;\nHEALTH_CHECK - describes a problem with, or asks about the health of, one of their plants;\nUPDATE_AVAILABILITY - says when they are free, busy or travelling, or asks to fit watering to their schedule;\nUNDO_SCHEDULE - wants to undo the last schedule change;\nRECOMMEND - is looking for a new plant (possibly with constraints);\nREFRESH_RECOMMENDATIONS - asks to refresh their automatic recommendations;\nPLACE_PLANT - says where one of their plants is, or moves it;\nWATERING_STATUS - asks what needs watering;\nMARK_WATERED - says they watered a plant;\nNOTIFICATIONS_ON / NOTIFICATIONS_OFF - wants watering reminders on or off;\nCHECK_FIT - asks whether a wishlist plant suits one of their spaces;\nUPDATE_CARE_NOTES - wants to change, correct, fill in or save something in the stored care notes of\none of their plants (watering, watering frequency, sunlight, care level, growth rate, hardiness\nzones, family, description, indoor/outdoor, toxicity), e.g. \"update my fern's care notes: water every 5 days\";\nADD_NOTE - wants a free-text note or observation saved to one of their plants, e.g. \"add a note to my\nmonstera that I repotted it today\" (details = only the note text itself, without the command words);\nDELETE_PLANT - wants one of their own plants deleted or removed from their plants, e.g. \"delete my\nsnake plant\", \"it died, remove it\" (plantName = that plant);\nDELETE_SPACE - wants a room or spot deleted or removed, e.g. \"delete the bedroom\" (spaceName = that space);\nGENERAL - anything else.\nplantName: the plant mentioned, as written (resolve \"it\" from the conversation); empty if none.\nspaceName: the room or spot mentioned; empty if none.\ndetails: what the tool needs - the plant description, the constraints, the availability text\nor the question - in the user's words.\npreference: a lasting fact about the user's taste or home worth remembering (e.g. \"has a cat\",\n\"loves trailing plants\"); empty if none.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Today is 2026-12-16.\nUser's plants: Snake plant (Dracaena trifasciata), watering OK; Golden pothos (Epipremnum aureum) in Bedroom > General area, watering DUE; Monstera (Monstera deliciosa) in Living room > General area, watering OVERDUE\nUser's spaces: Living room (Bright indirect light); Living room > Window shelf (Bright indirect light); Living room > General area (Bright indirect light; plants: Monstera); Bedroom (Low light); Bedroom > General area (Low light; plants: Golden pothos)\nWishlist: Fiddle-leaf fig\nThings the user told you before: loves trailing plants; has a cat that chews on leaves\nRecent conversation (oldest first):\nUser: I want a forecast of which of my plants will need watering over the next 7 days. Please use the saved watering schedule and any care data you can look up. Start by stating the forecast target, horizon, and the as-of cutoff date you are using.\n\n\nLatest message: \"I want a forecast of which of my plants will need watering over the next 7 days. Please use the saved watering schedule and any care data you can look up. Start by stating the forecast target, horizon, and the as-of cutoff date you are using.\""
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "{\"intent\":\"GENERAL\",\"plantName\":\"\",\"spaceName\":\"\",\"details\":\"I want a forecast of which of my plants will need watering over the next 7 days. Please use the saved watering schedule and any care data you can look up. Start by stating the forecast target, horizon, and the as-of cutoff date you are using.\",\"preference\":\"\"}"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.request.model": "command-a-03-2025",
+            "gen_ai.provider.name": "cohere"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "cba34f45d478f77b27b22c6c14219e22",
+          "span_id": "b37c024b00356c3c",
+          "parent_span_id": "dfb2005696be3b5f",
+          "name": "execute_tool SPACE",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797394886183853047,
+          "end_time_unix_nano": 1797394886188148047,
+          "duration_nano": 4295000,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "SPACE",
+            "gen_ai.tool.call.result": [
+              "Living room (Bright indirect light)",
+              "Living room > Window shelf (Bright indirect light)",
+              "Living room > General area (Bright indirect light; plants: Monstera)",
+              "Bedroom (Low light)",
+              "Bedroom > General area (Low light; plants: Golden pothos)"
+            ],
+            "gen_ai.tool.call.arguments": {
+              "action": "describe",
+              "userId": 1
+            }
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "cba34f45d478f77b27b22c6c14219e22",
+          "span_id": "077298343d11d5cd",
+          "parent_span_id": "dfb2005696be3b5f",
+          "name": "execute_tool CALENDAR",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797394886188840713,
+          "end_time_unix_nano": 1797394886194324880,
+          "duration_nano": 5484167,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "CALENDAR",
+            "gen_ai.tool.call.result": [
+              "Snake plant: no watering recorded yet; waters about every 17 days; planned in the next 14 days: Thu 2026-12-17 09:00",
+              "Golden pothos: no watering recorded yet; waters about every 8 days; planned but not done yet: Wed 2026-12-16 03:21; planned in the next 14 days: Thu 2026-12-17 09:00, Fri 2026-12-25 09:00",
+              "Monstera: no watering recorded yet; waters about every 8 days; planned but not done yet: Mon 2026-12-14 04:21; planned in the next 14 days: Thu 2026-12-17 09:00, Fri 2026-12-25 09:00"
+            ],
+            "gen_ai.tool.call.arguments": {
+              "action": "planned",
+              "userId": 1
+            }
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "cba34f45d478f77b27b22c6c14219e22",
+          "span_id": "ef5fc85b7bec02f3",
+          "parent_span_id": "dfb2005696be3b5f",
+          "name": "chat command-a-03-2025",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1797394886194887630,
+          "end_time_unix_nano": 1797394889213401173,
+          "duration_nano": 3018513543,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are PlantOrganizer's plant-care assistant, chatting with the user. Answer their latest\nmessage helpfully and concisely (under 200 words) using the context: their plants, their spaces\nand any care profile provided. Ground plant facts in the care profile when given; if you are not\nsure, say so. When they ask when plants need water, take the dates from the saved watering\nschedule, say that is where they come from, and cover every plant they asked about (all of them\nif they say each or every plant); if a plant has nothing planned, say so and never make up a\ndate. A watering that is planned but not done yet means the plant needs water now. In a\nfollow-up about your earlier answer, keep to the dates you gave unless the schedule changed,\nand check them against the schedule. Only name a source (the schedule, a care profile, their\nspaces) that appears in the context. Encourage them to observe their plants and learn from them\nrather than trust you\nblindly. You can also do things in the app; if relevant, mention they can ask you to identify a\nplant, add it to their plants, check a plant's health, plan watering around their schedule or\nrecommend plants. This answer changes nothing in the app: never say you added, saved, watered,\nmoved, scheduled, updated or remembered anything. Changes are only made when the user approves\nthem. Format: short paragraphs, \"- \" bullets and **bold** allowed, no headings.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Today is 2026-12-16.\nUser's plants: Snake plant (Dracaena trifasciata), watering OK; Golden pothos (Epipremnum aureum) in Bedroom > General area, watering DUE; Monstera (Monstera deliciosa) in Living room > General area, watering OVERDUE\nUser's spaces: Living room (Bright indirect light); Living room > Window shelf (Bright indirect light); Living room > General area (Bright indirect light; plants: Monstera); Bedroom (Low light); Bedroom > General area (Low light; plants: Golden pothos)\nWishlist: Fiddle-leaf fig\nThings the user told you before: loves trailing plants; has a cat that chews on leaves\nRecent conversation (oldest first):\nUser: I want a forecast of which of my plants will need watering over the next 7 days. Please use the saved watering schedule and any care data you can look up. Start by stating the forecast target, horizon, and the as-of cutoff date you are using.\n\n\nUser's spaces: Living room (Bright indirect light); Living room > Window shelf (Bright indirect light); Living room > General area (Bright indirect light; plants: Monstera); Bedroom (Low light); Bedroom > General area (Low light; plants: Golden pothos)\n\nSaved watering schedule (from the app's calendar, one line per plant):\n- Snake plant: no watering recorded yet; waters about every 17 days; planned in the next 14 days: Thu 2026-12-17 09:00\n- Golden pothos: no watering recorded yet; waters about every 8 days; planned but not done yet: Wed 2026-12-16 03:21; planned in the next 14 days: Thu 2026-12-17 09:00, Fri 2026-12-25 09:00\n- Monstera: no watering recorded yet; waters about every 8 days; planned but not done yet: Mon 2026-12-14 04:21; planned in the next 14 days: Thu 2026-12-17 09:00, Fri 2026-12-25 09:00\n\nUser's latest message: I want a forecast of which of my plants will need watering over the next 7 days. Please use the saved watering schedule and any care data you can look up. Start by stating the forecast target, horizon, and the as-of cutoff date you are using."
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "**Forecast target:** Watering needs for your plants.  \n**Horizon:** Next 7 days (2026-12-16 to 2026-12-22).  \n**As-of cutoff date:** 2026-12-16.  \n\nBased on your saved watering schedule:  \n- **Golden pothos**: Needs water now (planned for today, 2026-12-16 03:21) and again on 2026-12-17.  \n- **Monstera**: Needs water now (overdue since 2026-12-14 04:21) and again on 2026-12-17.  \n- **Snake plant**: Scheduled for watering on 2026-12-17.  \n\nRemember to observe your plants and adjust based on their condition, as these dates come from your saved schedule. Let me know if you'd like help planning watering around your schedule or checking a plant's health!"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.request.model": "command-a-03-2025",
+            "gen_ai.provider.name": "cohere"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.62.0"
+          },
+          "scope": {
+            "name": "com.plantorganizer.eval",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 1,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 5,
+      "retained_spans": 5,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 1,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_47d1a07c990e441babe2f8a1e9b092c6",
+      "input_id": "step-1",
+      "step_id": "step-1",
+      "submission_id": "submission-9d4a6579c689cd6eedea1b5a76366254",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "18be95d2ae96b93afb6a608af55f7e6b6547003ad7b6bf49d7a71f624325a697",
+          "size_bytes": 12807,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "f60e57aefb86daad77d3cac57503b30d7371b8b25d1762a94ba421eb1adddac7"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "not_captured",
+      "observed_count": null,
+      "retained_count": 0,
+      "omitted_count": null,
+      "reasons": [
+        "not_enabled"
+      ]
+    }
+  }
+}

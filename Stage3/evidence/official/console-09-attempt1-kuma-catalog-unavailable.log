@@ -1,0 +1,21 @@
+KUMA: Update required: 0.3.10 -> 0.11.0. https://github.com/DefuzeX-AI/KUMA-DefuzeX/releases/tag/v0.11.0 (Reminder only; no automatic installation or interruption of current work.)
+Traceback (most recent call last):
+  File "/lesson/evaluate.py", line 94, in <module>
+    main()
+  File "/lesson/evaluate.py", line 53, in main
+    run = create_run(
+  File "/opt/runner/lib/python3.10/site-packages/kuma/api.py", line 860, in create_run
+    raw_case = adapted_case_provider.generate_case(context)
+  File "/opt/runner/lib/python3.10/site-packages/kuma/providers/official_case.py", line 961, in generate_case
+    return self._run_operation(
+  File "/opt/runner/lib/python3.10/site-packages/kuma/providers/official_case.py", line 1058, in _run_operation
+    return await_operation(
+  File "/opt/runner/lib/python3.10/site-packages/kuma/transport/operations.py", line 669, in await_operation
+    response = start(state.idempotency_key, deadline)
+  File "/opt/runner/lib/python3.10/site-packages/kuma/providers/official_case.py", line 1038, in start_operation
+    return self.client.json(
+  File "/opt/runner/lib/python3.10/site-packages/kuma/transport/backend.py", line 1549, in json
+    return self._send(
+  File "/opt/runner/lib/python3.10/site-packages/kuma/transport/backend.py", line 1494, in _send
+    raise error from None
+kuma.errors.ServiceError: The Strategy Group catalog is temporarily unavailable.
