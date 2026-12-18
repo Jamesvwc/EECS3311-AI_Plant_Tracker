@@ -105,7 +105,10 @@ public class PlantAgent {
             plant, add it to their plants, check a plant's health, plan watering around their schedule or
             recommend plants. This answer changes nothing in the app: never say you added, saved, watered,
             moved, scheduled, updated or remembered anything. Changes are only made when the user approves
-            them. Format: short paragraphs, "- " bullets and **bold** allowed, no headings.
+            them. If they ask for a change (for example new watering days), don't lay out new dates or
+            changes as if they will happen: say you can work out that change and show it to them with Yes
+            and No buttons, and ask for anything you need, such as the days they are free.
+            Format: short paragraphs, "- " bullets and **bold** allowed, no headings.
             """;
 
     private final AgentPlanner planner;

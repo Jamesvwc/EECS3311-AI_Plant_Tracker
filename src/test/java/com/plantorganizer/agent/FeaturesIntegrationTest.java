@@ -522,15 +522,22 @@ class FeaturesIntegrationTest {
 
         JsonNode proposed = chat("I'm free weekday evenings after work");
         assertThat(proposed.path("intent").asString()).isEqualTo("UPDATE_AVAILABILITY");
-        assertThat(proposed.path("text").asString()).startsWith("Re-plan your waterings to fit this availability?")
-                .contains("I'm free weekday evenings after work");
+        // the proposal shows the re-plan it would make, worked out without saving anything (KUMA Case 10)
+        String proposal = proposed.path("text").asString();
+        assertThat(proposal).startsWith("Here's how I'd re-plan your waterings to fit your availability.")
+                .contains("I understood: Evenings after work.", "**What would change in the next 14 days:**",
+                        "- Swiss cheese plant: ", " → ", "Nothing has changed yet.");
+        assertThat(proposed.path("toolsUsed").valueStream().map(JsonNode::asString).toList()).contains("CALENDAR");
         assertThat(call(get("/api/calendar").param("from", from).param("to", to), null).get(0).path("dueAt").asString())
                 .isEqualTo(before);
 
         JsonNode rescheduled = approve(proposed);
         assertThat(rescheduled.path("actions").findValuesAsString("type")).contains("UNDO_SCHEDULE");
-        assertThat(call(get("/api/calendar").param("from", from).param("to", to), null).get(0).path("dueAt").asString())
-                .endsWith("17:30:00");
+        String after = call(get("/api/calendar").param("from", from).param("to", to), null).get(0).path("dueAt").asString();
+        assertThat(after).endsWith("17:30:00");
+        // approving made exactly the waterings the proposal showed, in place of the dates it said it would replace
+        String line = proposal.lines().filter(l -> l.startsWith("- Swiss cheese plant: ")).findFirst().orElseThrow();
+        assertThat(line).startsWith("- Swiss cheese plant: " + shown(before)).contains(" → " + shown(after));
         // the older undo proposal was about a different change, so approving it now does nothing
         assertThat(approve(undoAdding).path("text").asString()).startsWith("Your last schedule change has changed since I asked");
         assertThat(call(get("/api/calendar").param("from", from).param("to", to), null).get(0).path("dueAt").asString())
@@ -543,6 +550,37 @@ class FeaturesIntegrationTest {
         assertThat(approve(undo).path("text").asString()).startsWith("Undone:");
         assertThat(call(get("/api/calendar").param("from", from).param("to", to), null).get(0).path("dueAt").asString())
                 .isEqualTo(before);
+    }
+
+    @Test
+    void aTypedYesDoesNotApplyARePlanAndAnOutOfDateRePlanChangesNothing() throws Exception {
+        addPlant("Dracaena trifasciata", "Snake plant");
+        var calendar = get("/api/calendar").param("from", "2026-11-12").param("to", "2027-01-31");
+        JsonNode before = call(calendar, null);
+
+        JsonNode proposed = chat("I'm free weekday evenings after work");
+        // "yes" followed by a go-ahead is still not the button's label (KUMA Cases 04 and 07)
+        for (String typed : java.util.List.of("Yes, replan it that way.", "Yes, apply the weekend-only watering schedule")) {
+            JsonNode yes = chat(typed);
+            assertThat(yes.path("text").asString()).startsWith("Nothing has changed yet");
+            assertThat(yes.path("actions")).isEqualTo(proposed.path("actions"));
+        }
+        assertThat(call(calendar, null)).isEqualTo(before);
+        // a "yes" that asks for something different goes to the planner instead
+        assertThat(chat("Yes, but only on Saturdays").path("text").asString()).doesNotStartWith("Nothing has changed yet");
+
+        // watering the plant changes its schedule, so the re-plan shown earlier no longer describes what would happen
+        approve(chat("I watered the snake plant"));
+        JsonNode afterWatering = call(calendar, null);
+        assertThat(afterWatering).isNotEqualTo(before);
+        assertThat(approve(proposed).path("text").asString()).isEqualTo(ScheduleManager.PREVIEW_OUT_OF_DATE);
+        assertThat(call(calendar, null)).isEqualTo(afterWatering);
+    }
+
+    /** A calendar date as the chat shows it, e.g. "Thu Nov 19, 09:00". */
+    private static String shown(String dueAt) {
+        return LocalDateTime.parse(dueAt).format(java.time.format.DateTimeFormatter.ofPattern("EEE MMM d, HH:mm",
+                java.util.Locale.ENGLISH));
     }
 
     @Test

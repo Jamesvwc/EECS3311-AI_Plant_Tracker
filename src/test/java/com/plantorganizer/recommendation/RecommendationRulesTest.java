@@ -59,5 +59,10 @@ class RecommendationRulesTest {
         assertThat(AgentPlannerAccess.keywords("", true)).isEqualTo(ChatIntent.Type.IDENTIFY);
         assertThat(AgentPlannerAccess.keywords("update the care notes for my fern", false)).isEqualTo(ChatIntent.Type.UPDATE_CARE_NOTES);
         assertThat(AgentPlannerAccess.keywords("add a note to my fern: repotted", false)).isEqualTo(ChatIntent.Type.ADD_NOTE);
+        // KUMA Case 07: asking to water on other days is a re-plan, not a general question
+        assertThat(AgentPlannerAccess.keywords("I'd like to change my watering schedule so I water plants only on weekends",
+                false)).isEqualTo(ChatIntent.Type.UPDATE_AVAILABILITY);
+        assertThat(AgentPlannerAccess.keywords("move my waterings to the weekend", false))
+                .isEqualTo(ChatIntent.Type.UPDATE_AVAILABILITY);
     }
 }

@@ -23,6 +23,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.plantorganizer.common.InvalidInputException;
 import com.plantorganizer.plants.IntervalQuality;
 import com.plantorganizer.plants.OwnedPlant;
 import com.plantorganizer.plants.PlantRepository;
@@ -55,7 +56,12 @@ import tools.jackson.databind.json.JsonMapper;
 public class ScheduleManager {
 
     private static final Logger log = LoggerFactory.getLogger(ScheduleManager.class);
-    static final int HORIZON_DAYS = 56;
+    /** How far ahead each plant's waterings are planned. */
+    public static final int HORIZON_DAYS = 56;
+    /** Why an approved re-plan was not applied: the schedule changed after the agent showed it. */
+    public static final String PREVIEW_OUT_OF_DATE = "Your watering schedule changed since I showed you this re-plan "
+            + "(for example a plant was watered, added or removed), so I didn't change anything. Ask me again and "
+            + "I'll work out a fresh one.";
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("EEE MMM d, HH:mm", Locale.ENGLISH);
     /** How far ahead {@link #describePlanned} lists every planned watering. */
     public static final int PLANNED_SUMMARY_DAYS = 14;
@@ -195,14 +201,30 @@ public class ScheduleManager {
     /**
      * Parses the user's availability with the parser the factory picks, then
      * re-plans every plant's future waterings around it as one undoable change.
+     * The calendar page uses this: submitting its form is the approval. The
+     * chat shows {@link #previewAvailability} first and applies it once the
+     * user presses Yes.
      */
     @Transactional
     public synchronized RescheduleResult applyAvailability(long userId, AvailabilityInput input) {
-        AvailabilityImporter importer = importerFactory.create(input.type());
-        Availability availability = importer.parse(input);
-        LocalDateTime now = LocalDateTime.now(clock);
-        availabilityProfiles.save(new AvailabilityProfile(userId, jsonMapper.writeValueAsString(availability), now));
+        return applyPreview(userId, previewAvailability(userId, parseAvailability(input)));
+    }
 
+    /** F03 step 1: reads the availability with the parser the factory picks (text goes to the LLM). */
+    public Availability parseAvailability(AvailabilityInput input) {
+        AvailabilityImporter importer = importerFactory.create(input.type());
+        return importer.parse(input);
+    }
+
+    /**
+     * F03 step 2: works out how every plant's future waterings would move to
+     * fit the availability, with the same strategies as the real change, but
+     * saves nothing. The chat agent shows the result before the user approves
+     * it, so its proposal says exactly what would change.
+     */
+    @Transactional(readOnly = true)
+    public synchronized ReplanPreview previewAvailability(long userId, Availability availability) {
+        LocalDateTime now = LocalDateTime.now(clock);
         List<CalendarEntry> before = entries.findByOwnerIdAndStatusAndDueAtAfterOrderByDueAt(userId,
                 CalendarEntry.Status.PLANNED, now);
         List<OwnedPlant> plants = new ArrayList<>(plantRepository.findAll(userId));
@@ -210,25 +232,59 @@ public class ScheduleManager {
 
         Map<String, List<LocalDateTime>> planned = new LinkedHashMap<>();
         Map<String, Integer> intervals = new LinkedHashMap<>();
-        List<EntrySpec> specs = new ArrayList<>();
-        List<String> warnings = new ArrayList<>();
+        List<ReplanPreview.PlantPlan> plans = new ArrayList<>();
         for (OwnedPlant plant : plants) {
             WateringInterval interval = WateringInterval.from(plant.getCare());
             SchedulePlan plan = choosePlan(context(plant, interval, planned, intervals, availability, now));
             String key = uniqueKey(planned, plant.getDisplayName());
             planned.put(key, plan.times());
             intervals.put(key, plan.intervalDays());
-            unmetNeed(plant.getDisplayName(), plan, now).ifPresent(warnings::add);
-            plant.setWateringInterval(plan.intervalDays(), interval.quality());
-            plantRepository.save(plant);
-            plan.times().forEach(t -> specs.add(new EntrySpec(userId, plant.getId(), t, plan.grouped())));
+            List<LocalDateTime> current = before.stream().filter(e -> e.getPlantId() == plant.getId())
+                    .map(CalendarEntry::getDueAt).toList();
+            List<LocalDateTime> missed = entries.findByPlantIdAndStatusOrderByDueAt(plant.getId(),
+                    CalendarEntry.Status.PLANNED).stream().map(CalendarEntry::getDueAt).filter(d -> !d.isAfter(now)).toList();
+            plans.add(new ReplanPreview.PlantPlan(plant.getId(), plant.getDisplayName(), plan.intervalDays(),
+                    plan.grouped(), current, plan.times(), missed,
+                    unmetNeed(plant.getDisplayName(), plan, now).orElse(null)));
         }
-        if (!plants.isEmpty()) {
+        return new ReplanPreview(userId, availability, now, before.stream().map(CalendarEntry::getId).toList(), plans);
+    }
+
+    /**
+     * F03 step 3: makes exactly the change the preview described, as one
+     * undoable command, and saves the availability for later plans.
+     *
+     * @throws InvalidInputException when the schedule changed since the
+     *         preview, so it no longer describes what would happen; nothing is changed
+     */
+    @Transactional
+    public synchronized RescheduleResult applyPreview(long userId, ReplanPreview preview) {
+        List<CalendarEntry> before = entries.findByOwnerIdAndStatusAndDueAtAfterOrderByDueAt(userId,
+                CalendarEntry.Status.PLANNED, preview.asOf());
+        Set<Long> plantIds = plantRepository.findAll(userId).stream().map(OwnedPlant::getId).collect(Collectors.toSet());
+        boolean sameEntries = before.stream().map(CalendarEntry::getId).collect(Collectors.toSet())
+                .equals(new HashSet<>(preview.replacedEntryIds()));
+        boolean samePlants = plantIds.equals(preview.plants().stream().map(ReplanPreview.PlantPlan::plantId)
+                .collect(Collectors.toSet()));
+        if (preview.userId() != userId || !sameEntries || !samePlants) {
+            throw new InvalidInputException(PREVIEW_OUT_OF_DATE);
+        }
+        availabilityProfiles.save(new AvailabilityProfile(userId, jsonMapper.writeValueAsString(preview.availability()),
+                LocalDateTime.now(clock)));
+
+        List<EntrySpec> specs = new ArrayList<>();
+        for (ReplanPreview.PlantPlan plan : preview.plants()) {
+            OwnedPlant plant = plantRepository.findOwned(userId, plan.plantId());
+            plant.setWateringInterval(plan.intervalDays(), WateringInterval.from(plant.getCare()).quality());
+            plantRepository.save(plant);
+            plan.after().forEach(t -> specs.add(new EntrySpec(userId, plan.plantId(), t, plan.grouped())));
+        }
+        if (!preview.plants().isEmpty()) {
             commandHistory.run(userId, new RescheduleCommand(this, userId,
                     "Rescheduled " + specs.size() + " waterings to fit your availability", before, specs));
         }
-        return new RescheduleResult(availability, plants.size(), before.size(), specs.size(),
-                examples(plants, before, specs), warnings, null);
+        return new RescheduleResult(preview.availability(), preview.plants().size(), before.size(), specs.size(),
+                examples(preview.plants()), preview.warnings(), null);
     }
 
     /**
@@ -256,15 +312,13 @@ public class ScheduleManager {
                 : Optional.empty();
     }
 
-    private static List<String> examples(List<OwnedPlant> plants, List<CalendarEntry> before, List<EntrySpec> after) {
+    private static List<String> examples(List<ReplanPreview.PlantPlan> plans) {
         List<String> lines = new ArrayList<>();
-        for (OwnedPlant plant : plants) {
-            Optional<LocalDateTime> oldNext = before.stream().filter(e -> e.getPlantId() == plant.getId())
-                    .map(CalendarEntry::getDueAt).findFirst();
-            Optional<LocalDateTime> newNext = after.stream().filter(e -> e.plantId() == plant.getId())
-                    .map(EntrySpec::dueAt).findFirst();
+        for (ReplanPreview.PlantPlan plan : plans) {
+            Optional<LocalDateTime> oldNext = plan.before().stream().findFirst();
+            Optional<LocalDateTime> newNext = plan.after().stream().findFirst();
             if (newNext.isPresent()) {
-                lines.add(plant.getDisplayName() + ": next watering " + newNext.get().format(SHORT)
+                lines.add(plan.plantName() + ": next watering " + newNext.get().format(SHORT)
                         + oldNext.filter(o -> !o.equals(newNext.get())).map(o -> " (was " + o.format(SHORT) + ")").orElse(""));
             }
             if (lines.size() == 5) {

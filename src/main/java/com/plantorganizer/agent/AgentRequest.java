@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.plantorganizer.identification.PlantImage;
 import com.plantorganizer.plantinfo.PlantQuery;
+import com.plantorganizer.schedule.ReplanPreview;
 import com.plantorganizer.schedule.availability.AvailabilityInput;
 
 /**
@@ -18,7 +19,7 @@ public record AgentRequest(Type type, long userId, Map<String, Object> params) {
     public enum Type {
         IDENTIFY_FROM_PHOTOS, IDENTIFY_FROM_TEXT, EXPLAIN_CONFIRMED_PLANT,
         ADD_OWNED_PLANT, ADD_DESIRED_PLANT,
-        GENERATE_SCHEDULE, RESEARCH_WATERING, UPDATE_SCHEDULE, UNDO_SCHEDULE,
+        GENERATE_SCHEDULE, RESEARCH_WATERING, PREVIEW_SCHEDULE, UPDATE_SCHEDULE, UNDO_SCHEDULE,
         WATERING_OVERVIEW, MARK_WATERED, SET_NOTIFICATIONS,
         ANALYZE_HEALTH, RESEARCH_HEALTH,
         RECOMMEND_LEARNED, RECOMMEND_FOR_CONSTRAINTS,
@@ -81,6 +82,16 @@ public record AgentRequest(Type type, long userId, Map<String, Object> params) {
 
     public static AgentRequest updateSchedule(long userId, AvailabilityInput input) {
         return of(Type.UPDATE_SCHEDULE, userId, "input", input);
+    }
+
+    /** F03 from chat: how re-planning around this availability would move each plant's waterings. Changes nothing. */
+    public static AgentRequest previewSchedule(long userId, AvailabilityInput input) {
+        return of(Type.PREVIEW_SCHEDULE, userId, "input", input);
+    }
+
+    /** F03 from chat, once approved: applies exactly the re-plan the user was shown. */
+    public static AgentRequest applySchedulePreview(long userId, ReplanPreview preview) {
+        return of(Type.UPDATE_SCHEDULE, userId, "preview", preview);
     }
 
     public static AgentRequest undoSchedule(long userId) {

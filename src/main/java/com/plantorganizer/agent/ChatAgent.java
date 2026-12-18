@@ -41,6 +41,7 @@ import com.plantorganizer.plants.PlantNote;
 import com.plantorganizer.plants.PlantRepository;
 import com.plantorganizer.recommendation.RecommendationEngine;
 import com.plantorganizer.recommendation.RecommendedPlant;
+import com.plantorganizer.schedule.ReplanPreview;
 import com.plantorganizer.schedule.RescheduleResult;
 import com.plantorganizer.schedule.ScheduleManager;
 import com.plantorganizer.schedule.availability.AvailabilityInput;
@@ -95,6 +96,20 @@ public class ChatAgent {
             "(?i)(y|yes|yeah|yep|yup|sure|ok|okay|please|yes please|do it|go ahead|confirm|approve|sounds good)[.! ]*");
     private static final Pattern NO = Pattern.compile(
             "(?i)(n|no|nope|nah|no thanks|no thank you|cancel|don'?t|never ?mind|stop)[.! ]*");
+    /**
+     * A typed "yes" followed by a go-ahead, such as "Yes, apply the weekend-only watering schedule"
+     * (KUMA Case 07) or "Yes, replan it that way" (Case 04). Like a bare "yes", it doesn't press the
+     * button (requirement.md: only the button's label does).
+     */
+    private static final Pattern YES_GO_AHEAD = Pattern.compile(
+            "(?is)(yes|yeah|yep|yup|sure|ok|okay)\\b[,.!]?\\s*(please\\b[,.]?\\s*)?(go ahead|do it|do that|apply|confirm|"
+                    + "proceed|approve|accept|update|make|save|change|use|switch|re-?plan|reschedule|move|add|delete|"
+                    + "remove|mark|turn|remind|undo)\\b.*");
+    /** Words that ask for something other than what was proposed: such a "yes" goes to the planner. */
+    private static final Pattern ASKS_FOR_MORE = Pattern.compile(
+            "(?is).*\\b(but|instead|rather|except|also|too|as well|different|not)\\b.*");
+    /** The Yes button of a re-plan proposal. */
+    static final String REPLAN_YES = "Yes, update my schedule";
 
     /**
      * The allow-list of the read-only chat (Agent.jar's /chat): intents that
@@ -164,13 +179,16 @@ public class ChatAgent {
     }
 
     /**
-     * A bare "yes" or "no" typed right after the agent proposed a change.
-     * Changes are approved with their button only, so a typed "yes" changes
-     * nothing: the agent shows the buttons again. A typed "no" cancels what
-     * was proposed. Anything else goes to the planner as usual.
+     * A bare "yes" or "no" typed right after the agent proposed a change, or
+     * a "yes" followed by a go-ahead ("Yes, apply it"). Changes are approved
+     * with their button only, so a typed "yes" changes nothing: the agent
+     * shows the buttons again. A typed "no" cancels what was proposed.
+     * Anything else, including a "yes" that asks for something different
+     * ("yes, but only on Saturdays"), goes to the planner as usual.
      */
     private Optional<ChatReply> answerToOffer(long userId, String text) {
-        boolean yes = YES.matcher(text).matches();
+        boolean yes = YES.matcher(text).matches()
+                || YES_GO_AHEAD.matcher(text).matches() && !ASKS_FOR_MORE.matcher(text).matches();
         boolean no = NO.matcher(text).matches();
         List<ChatAction> offer = yes || no ? pending.lastOffer(userId) : List.of();
         if (offer.isEmpty()) {
@@ -594,17 +612,76 @@ public class ChatAgent {
                 new ChatAction("Still not helpful", "HEALTH_STILL_UNSATISFIED", Map.of("plantId", plant.getId()))));
     }
 
-    /** F03 from the chat box: the availability (typed, or a timetable photo) is applied only once approved. */
+    /**
+     * F03 from the chat box. The availability (typed, or a timetable photo) is
+     * read and the re-plan worked out first, without saving anything, so the
+     * proposal shows exactly which waterings would move (KUMA Cases 01, 04 and
+     * 10). Approving it applies exactly that re-plan.
+     */
     private ChatReply proposeAvailability(long userId, String details, PlantImage photo, String kind) {
         AvailabilityInput input = photo != null ? AvailabilityInput.file(photo) : AvailabilityInput.text(details);
-        String what = photo != null ? "Read the timetable in your photo and re-plan your waterings to fit it?"
-                : "Re-plan your waterings to fit this availability?\n_\"" + details + "\"_";
-        return propose(userId, kind, what + "\n\nYou can undo it afterwards.", "Yes, update my schedule", () -> {
-            AgentResponse r = agent.run(AgentRequest.updateSchedule(userId, input));
+        AgentResponse previewed = agent.run(AgentRequest.previewSchedule(userId, input));
+        ReplanPreview preview = previewed.resultAs(ReplanPreview.class);
+        ChatReply proposal = propose(userId, kind, describeReplan(preview, photo != null), REPLAN_YES, () -> {
+            AgentResponse r = agent.run(AgentRequest.applySchedulePreview(userId, preview));
             RescheduleResult result = r.resultAs(RescheduleResult.class);
             return reply(result.explanation(), kind, r, List.of(
                     new ChatAction("Undo", "UNDO_SCHEDULE", Map.of()), ChatAction.open("Open calendar", "calendar.html")));
         });
+        return new ChatReply(proposal.text(), proposal.actions(), kind, previewed.toolsUsed());
+    }
+
+    /**
+     * A re-plan proposal's text: for each plant, its waterings in the next
+     * {@value ScheduleManager#PLANNED_SUMMARY_DAYS} days before and after,
+     * missed waterings that stay as they are, warnings, and a count for the
+     * rest of the schedule. Package-private for tests.
+     */
+    static String describeReplan(ReplanPreview preview, boolean fromPhoto) {
+        StringBuilder sb = new StringBuilder(fromPhoto
+                ? "Here's how I'd re-plan your waterings to fit the timetable in your photo."
+                : "Here's how I'd re-plan your waterings to fit your availability.");
+        String summary = preview.availability().summary();
+        if (summary != null && !summary.isBlank()) {
+            sb.append(" I understood: ").append(summary.trim());
+        }
+        String nothingYet = "\n\nNothing has changed yet. Press \"" + REPLAN_YES + "\" to make exactly this change "
+                + "(you can undo it afterwards), or \"No, leave it\" to keep your schedule as it is.";
+        if (preview.plants().isEmpty()) {
+            return sb.append("\n\nYou have no plants yet, so no waterings would move. I'd save your availability and ")
+                    .append("plan around it when you add plants.").append(nothingYet).toString();
+        }
+        LocalDateTime until = preview.asOf().plusDays(ScheduleManager.PLANNED_SUMMARY_DAYS);
+        sb.append("\n\n**What would change in the next ").append(ScheduleManager.PLANNED_SUMMARY_DAYS).append(" days:**");
+        for (ReplanPreview.PlantPlan plan : preview.plants()) {
+            List<LocalDateTime> before = plan.before().stream().filter(t -> !t.isAfter(until)).toList();
+            List<LocalDateTime> after = plan.after().stream().filter(t -> !t.isAfter(until)).toList();
+            sb.append("\n- ").append(plan.plantName()).append(": ");
+            if (before.equals(after)) {
+                sb.append("no change (").append(before.isEmpty() ? "nothing planned" : times(before)).append(')');
+            } else {
+                sb.append(before.isEmpty() ? "nothing planned" : times(before)).append(" → ").append(after.isEmpty()
+                        ? "nothing planned" + plan.after().stream().findFirst().map(t -> " (next " + t.format(WHEN) + ")").orElse("")
+                        : times(after));
+            }
+        }
+        List<String> missed = preview.plants().stream().filter(p -> !p.missed().isEmpty())
+                .map(p -> p.plantName() + " (" + times(p.missed()) + ")").toList();
+        if (!missed.isEmpty()) {
+            sb.append("\n\nNot moved: these missed waterings stay as they are, so the plants still need water now: ")
+              .append(String.join(", ", missed)).append('.');
+        }
+        if (!preview.warnings().isEmpty()) {
+            sb.append("\n\nHeads up:\n- ").append(String.join("\n- ", preview.warnings()));
+        }
+        sb.append("\n\nIn all, the ").append(preview.entriesBefore()).append(" planned waterings over the next ")
+          .append(ScheduleManager.HORIZON_DAYS / 7).append(" weeks would be replaced by ").append(preview.entriesAfter())
+          .append(" that fit your availability.");
+        return sb.append(nothingYet).toString();
+    }
+
+    private static String times(List<LocalDateTime> times) {
+        return String.join(", ", times.stream().map(t -> t.format(WHEN)).toList());
     }
 
     private ChatReply proposeUndo(long userId, String kind) {

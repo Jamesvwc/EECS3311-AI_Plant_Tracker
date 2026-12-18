@@ -44,7 +44,10 @@ public class AgentPlanner {
             ADD_OWNED - says they own/bought/got a plant and want it tracked;
             ADD_DESIRED - wants a plant on their wishlist / to buy later;
             HEALTH_CHECK - describes a problem with, or asks about the health of, one of their plants;
-            UPDATE_AVAILABILITY - says when they are free, busy or travelling, or asks to fit watering to their schedule;
+            UPDATE_AVAILABILITY - says when they are free, busy or travelling, or asks to change when or on which
+            days their plants are watered, or to fit watering to their schedule, e.g. "I'm free weekday evenings",
+            "change my watering schedule so I water only on weekends", "move my waterings to Saturday mornings"
+            (details = the days and times they can water, in their words);
             UNDO_SCHEDULE - wants to undo the last schedule change;
             RECOMMEND - is looking for a new plant (possibly with constraints);
             REFRESH_RECOMMENDATIONS - asks to refresh their automatic recommendations;
@@ -61,7 +64,8 @@ public class AgentPlanner {
             DELETE_PLANT - wants one of their own plants deleted or removed from their plants, e.g. "delete my
             snake plant", "it died, remove it" (plantName = that plant);
             DELETE_SPACE - wants a room or spot deleted or removed, e.g. "delete the bedroom" (spaceName = that space);
-            GENERAL - anything else.
+            GENERAL - anything else, including questions about their watering schedule that ask for no change
+            or say not to change anything yet.
             plantName: the plant mentioned, as written (resolve "it" from the conversation); empty if none.
             spaceName: the room or spot mentioned; empty if none.
             details: what the tool needs - the plant description, the constraints, the availability text
@@ -197,7 +201,9 @@ public class AgentPlanner {
                     ? ChatIntent.Type.NOTIFICATIONS_OFF : ChatIntent.Type.NOTIFICATIONS_ON;
         }
         if (m.contains("free on") || m.contains("i'm free") || m.contains("available") || m.contains("busy")
-                || m.contains("travel") || m.contains("my schedule") || m.contains("away from")) {
+                || m.contains("travel") || m.contains("my schedule") || m.contains("away from")
+                || m.contains("weekend") || m.contains("watering schedule") || m.contains("reschedule")
+                || m.matches("(?s).*\\bre-?plan\\b.*")) {
             return ChatIntent.Type.UPDATE_AVAILABILITY;
         }
         if (m.contains("yellow") || m.contains("brown") || m.contains("dying") || m.contains("droop")
@@ -278,6 +284,7 @@ public class AgentPlanner {
                         return a;
                     }),
                     PlanStep.of(ToolType.CALENDAR, merge(args(userId, "generate"), p)));
+            case PREVIEW_SCHEDULE -> List.of(PlanStep.of(ToolType.CALENDAR, merge(args(userId, "previewAvailability"), p)));
             case UPDATE_SCHEDULE -> List.of(PlanStep.of(ToolType.CALENDAR, merge(args(userId, "availability"), p)));
             case UNDO_SCHEDULE -> List.of(PlanStep.of(ToolType.CALENDAR, args(userId, "undo")));
             case WATERING_OVERVIEW -> List.of(PlanStep.of(ToolType.CALENDAR, args(userId, "overview")));
